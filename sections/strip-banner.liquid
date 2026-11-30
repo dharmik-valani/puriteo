@@ -585,14 +585,18 @@
                   {%- if left_image != blank or left_image_mobile != blank -%}
                     <picture class="strip-banner__media strip-banner__media--left" style="height: var(--strip-left-img-h);">
                       {%- if left_image_mobile != blank and left_image_mobile != left_image -%}
-                        <source media="(max-width: 749px)" srcset="{{ left_image_mobile | image_url: width: 1400 }}">
+                        <source media="(max-width: 749px)" srcset="{{ left_image_mobile | image_url: width: 600 }}">
                       {%- endif -%}
                       {%- assign left_fallback = left_image | default: left_image_mobile -%}
                       <img
                         class="strip-banner__media-img strip-banner__media-img--left"
-                        src="{{ left_fallback | image_url: width: 1400 }}"
+                        src="{{ left_fallback | image_url: width: 600 }}"
+                        srcset="{{ left_fallback | image_url: width: 300 }} 300w, {{ left_fallback | image_url: width: 600 }} 600w, {{ left_fallback | image_url: width: 900 }} 900w"
+                        sizes="(max-width: 749px) 300px, 450px"
                         alt="{{ left_alt | escape }}"
-                        {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                        loading="lazy"
+                        width="{{ left_fallback.width }}"
+                        height="{{ left_fallback.height }}"
                       >
                     </picture>
                   {%- else -%}
@@ -640,14 +644,18 @@
                   {%- if right_image != blank or right_image_mobile != blank -%}
                     <picture class="strip-banner__media strip-banner__media--right" style="height: var(--strip-right-img-h);">
                       {%- if right_image_mobile != blank and right_image_mobile != right_image -%}
-                        <source media="(max-width: 749px)" srcset="{{ right_image_mobile | image_url: width: 1400 }}">
+                        <source media="(max-width: 749px)" srcset="{{ right_image_mobile | image_url: width: 600 }}">
                       {%- endif -%}
                       {%- assign right_fallback = right_image | default: right_image_mobile -%}
                       <img
                         class="strip-banner__media-img strip-banner__media-img--right"
-                        src="{{ right_fallback | image_url: width: 1400 }}"
+                        src="{{ right_fallback | image_url: width: 600 }}"
+                        srcset="{{ right_fallback | image_url: width: 300 }} 300w, {{ right_fallback | image_url: width: 600 }} 600w, {{ right_fallback | image_url: width: 900 }} 900w"
+                        sizes="(max-width: 749px) 300px, 450px"
                         alt="{{ right_alt | escape }}"
                         loading="lazy"
+                        width="{{ right_fallback.width }}"
+                        height="{{ right_fallback.height }}"
                       >
                     </picture>
                   {%- else -%}
