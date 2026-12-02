@@ -112,8 +112,8 @@
         "image_yabbxf": {
           "type": "image",
           "settings": {
-            "image_slide": "shopify://shop_images/03-Old-Combo.jpg",
-            "image_slide_mb": "shopify://shop_images/03-Old-Combo-Mobile-Size.jpg",
+            "image_slide": "shopify://shop_images/03-Old-Combo.webp",
+            "image_slide_mb": "shopify://shop_images/03-Old-Combo-Mobile-Size.webp",
             "alignment": "left",
             "enable_custom_position": false,
             "custom_horizontal": "",
