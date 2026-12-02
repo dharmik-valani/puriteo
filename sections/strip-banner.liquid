@@ -585,14 +585,14 @@
                   {%- if left_image != blank or left_image_mobile != blank -%}
                     <picture class="strip-banner__media strip-banner__media--left" style="height: var(--strip-left-img-h);">
                       {%- if left_image_mobile != blank and left_image_mobile != left_image -%}
-                        <source media="(max-width: 749px)" srcset="{{ left_image_mobile | image_url: width: 600 }}">
+                        <source media="(max-width: 749px)" srcset="{{ left_image_mobile | image_url: width: 1400 }}">
                       {%- endif -%}
                       {%- assign left_fallback = left_image | default: left_image_mobile -%}
                       <img
                         class="strip-banner__media-img strip-banner__media-img--left"
-                        src="{{ left_fallback | image_url: width: 800 }}"
+                        src="{{ left_fallback | image_url: width: 1400 }}"
                         alt="{{ left_alt | escape }}"
-                        loading="lazy"
+                        {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
                       >
                     </picture>
                   {%- else -%}
@@ -640,12 +640,12 @@
                   {%- if right_image != blank or right_image_mobile != blank -%}
                     <picture class="strip-banner__media strip-banner__media--right" style="height: var(--strip-right-img-h);">
                       {%- if right_image_mobile != blank and right_image_mobile != right_image -%}
-                        <source media="(max-width: 749px)" srcset="{{ right_image_mobile | image_url: width: 600 }}">
+                        <source media="(max-width: 749px)" srcset="{{ right_image_mobile | image_url: width: 1400 }}">
                       {%- endif -%}
                       {%- assign right_fallback = right_image | default: right_image_mobile -%}
                       <img
                         class="strip-banner__media-img strip-banner__media-img--right"
-                        src="{{ right_fallback | image_url: width: 800 }}"
+                        src="{{ right_fallback | image_url: width: 1400 }}"
                         alt="{{ right_alt | escape }}"
                         loading="lazy"
                       >
