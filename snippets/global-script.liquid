@@ -1,4 +1,4 @@
-<script src="{{ 'vendor.js' | asset_url }}" defer="defer"></script>
+{{ 'vendor.js' | asset_url | script_tag }}
 <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'lazysizes.min.js' | asset_url }}" defer="defer"></script>
 <!-- {{ 'menu.js' | asset_url | script_tag }} -->
