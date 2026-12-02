@@ -458,7 +458,7 @@
     "notification_popup_image": "shopify://shop_images/Screenshot_2_84e0c2f0-e69b-4ebe-9a2a-25dbe149170f.png",
     "notification_popup_link": "#",
     "notification_popup_link_title_color": "#683fe4",
-    "enable_preloading_screen": false,
+    "enable_preloading_screen": true,
     "preloading_screen_bg": "#fff",
     "mid": "4n24pimhov9sho",
     "envType": "production",
