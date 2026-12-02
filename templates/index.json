@@ -209,8 +209,8 @@
         "image_PBJAwy": {
           "type": "image",
           "settings": {
-            "image_slide": "shopify://shop_images/04-Gym-Discount-Banner.jpg",
-            "image_slide_mb": "shopify://shop_images/04-Gym-Discount-Banner-Mobile-Size.jpg",
+            "image_slide": "shopify://shop_images/04-Gym-Discount-Banner.webp",
+            "image_slide_mb": "shopify://shop_images/04-Gym-Discount-Banner-Mobile-Size.webp",
             "alignment": "left",
             "enable_custom_position": false,
             "custom_horizontal": "",
