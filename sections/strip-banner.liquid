@@ -585,14 +585,22 @@
                   {%- if left_image != blank or left_image_mobile != blank -%}
                     <picture class="strip-banner__media strip-banner__media--left" style="height: var(--strip-left-img-h);">
                       {%- if left_image_mobile != blank and left_image_mobile != left_image -%}
-                        <source media="(max-width: 749px)" srcset="{{ left_image_mobile | image_url: width: 1400 }}">
+                        <source
+                          media="(max-width: 749px)"
+                          srcset="{{ left_image_mobile | image_url: width: 280 }} 280w, {{ left_image_mobile | image_url: width: 420 }} 420w, {{ left_image_mobile | image_url: width: 560 }} 560w"
+                          sizes="280px"
+                        >
                       {%- endif -%}
                       {%- assign left_fallback = left_image | default: left_image_mobile -%}
                       <img
                         class="strip-banner__media-img strip-banner__media-img--left"
-                        src="{{ left_fallback | image_url: width: 1400 }}"
+                        src="{{ left_fallback | image_url: width: 560 }}"
+                        srcset="{{ left_fallback | image_url: width: 280 }} 280w, {{ left_fallback | image_url: width: 420 }} 420w, {{ left_fallback | image_url: width: 560 }} 560w, {{ left_fallback | image_url: width: 800 }} 800w"
+                        sizes="(max-width: 749px) 280px, 320px"
+                        {% if left_fallback.width != blank %}width="{{ left_fallback.width }}" height="{{ left_fallback.height }}"{% endif %}
                         alt="{{ left_alt | escape }}"
-                        {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                        loading="lazy"
+                        decoding="async"
                       >
                     </picture>
                   {%- else -%}
@@ -640,14 +648,22 @@
                   {%- if right_image != blank or right_image_mobile != blank -%}
                     <picture class="strip-banner__media strip-banner__media--right" style="height: var(--strip-right-img-h);">
                       {%- if right_image_mobile != blank and right_image_mobile != right_image -%}
-                        <source media="(max-width: 749px)" srcset="{{ right_image_mobile | image_url: width: 1400 }}">
+                        <source
+                          media="(max-width: 749px)"
+                          srcset="{{ right_image_mobile | image_url: width: 280 }} 280w, {{ right_image_mobile | image_url: width: 420 }} 420w, {{ right_image_mobile | image_url: width: 560 }} 560w"
+                          sizes="280px"
+                        >
                       {%- endif -%}
                       {%- assign right_fallback = right_image | default: right_image_mobile -%}
                       <img
                         class="strip-banner__media-img strip-banner__media-img--right"
-                        src="{{ right_fallback | image_url: width: 1400 }}"
+                        src="{{ right_fallback | image_url: width: 560 }}"
+                        srcset="{{ right_fallback | image_url: width: 280 }} 280w, {{ right_fallback | image_url: width: 420 }} 420w, {{ right_fallback | image_url: width: 560 }} 560w, {{ right_fallback | image_url: width: 800 }} 800w"
+                        sizes="(max-width: 749px) 280px, 340px"
+                        {% if right_fallback.width != blank %}width="{{ right_fallback.width }}" height="{{ right_fallback.height }}"{% endif %}
                         alt="{{ right_alt | escape }}"
                         loading="lazy"
+                        decoding="async"
                       >
                     </picture>
                   {%- else -%}
