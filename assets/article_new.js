@@ -45,6 +45,67 @@
     });
   }
 
+  function convertHeadingGroupToAccordion(h3List) {
+    h3List.forEach(function (h3) {
+      if (!h3.parentNode || h3.closest('details')) return;
+
+      var details = document.createElement('details');
+      details.className = 'an-faq-item';
+
+      var summary = document.createElement('summary');
+      summary.innerHTML = h3.innerHTML;
+      details.appendChild(summary);
+
+      var body = document.createElement('div');
+      body.className = 'an-faq-body';
+
+      var cursor = h3.nextElementSibling;
+      while (cursor && !/^H[1-3]$/.test(cursor.tagName) && cursor.tagName !== 'SECTION' && cursor.tagName !== 'FOOTER' && cursor.tagName !== 'ASIDE' && cursor.tagName !== 'DETAILS') {
+        var next = cursor.nextElementSibling;
+        body.appendChild(cursor);
+        cursor = next;
+      }
+
+      if (body.children.length) {
+        details.appendChild(body);
+        h3.parentNode.replaceChild(details, h3);
+      }
+    });
+  }
+
+  function transformFaqAccordions(contentEl) {
+    if (!contentEl) return;
+
+    // 1. Convert any explicit .pt-faq or .an-faq containers
+    contentEl.querySelectorAll('.pt-faq, .an-faq').forEach(function (faqContainer) {
+      var headings = [].slice.call(faqContainer.querySelectorAll('h3'));
+      convertHeadingGroupToAccordion(headings);
+    });
+
+    // 2. Convert standard Shopify rich-text FAQ sections (<h2>Frequently asked questions</h2> + <h3>/<p>)
+    contentEl.querySelectorAll('h2').forEach(function (h2) {
+      if (h2.closest('.pt-faq, .an-faq')) return;
+      var text = (h2.textContent || '').toLowerCase();
+      if (text.indexOf('frequently asked') === -1 && text.indexOf('faq') === -1) return;
+
+      var parentSection = h2.closest('section');
+      if (parentSection) {
+        convertHeadingGroupToAccordion([].slice.call(parentSection.querySelectorAll('h3')));
+        return;
+      }
+
+      var headings = [];
+      var cursor = h2.nextElementSibling;
+      while (cursor && cursor.tagName !== 'H2' && cursor.tagName !== 'SECTION' && cursor.tagName !== 'FOOTER' && cursor.tagName !== 'ASIDE') {
+        if (cursor.tagName === 'H3') {
+          headings.push(cursor);
+        }
+        cursor = cursor.nextElementSibling;
+      }
+      convertHeadingGroupToAccordion(headings);
+    });
+  }
+
   function buildTableOfContents(root) {
     var tocNav = root.querySelector('[data-an-toc]');
     var tocList = root.querySelector('[data-an-toc-list]');
@@ -200,6 +261,7 @@
     root.dataset.anInitialized = 'true';
 
     var contentEl = root.querySelector('[data-an-content]');
+    transformFaqAccordions(contentEl);
     wrapTables(contentEl);
     buildTableOfContents(root);
     handleAddToCart(root);

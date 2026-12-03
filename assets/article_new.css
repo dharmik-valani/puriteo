@@ -695,19 +695,21 @@
   text-decoration: underline;
 }
 
-/* FAQs (supports both theme blocks and <details> accordions) */
+/* FAQs (Accordion on both Desktop and Mobile, matching mobile HTML template) */
 .an-root .an-faq-section {
   margin-top: 36px;
   scroll-margin-top: var(--an-sticky-top);
 }
 
 .an-root .an-faq-list details,
-.an-root .pt-faq details {
+.an-root .pt-faq details,
+.an-root .an-richtext details.an-faq-item {
   border-bottom: 1px solid var(--an-border);
 }
 
 .an-root .an-faq-list summary,
-.an-root .pt-faq summary {
+.an-root .pt-faq summary,
+.an-root .an-richtext details.an-faq-item summary {
   list-style: none;
   cursor: pointer;
   position: relative;
@@ -719,12 +721,14 @@
 }
 
 .an-root .an-faq-list summary::-webkit-details-marker,
-.an-root .pt-faq summary::-webkit-details-marker {
+.an-root .pt-faq summary::-webkit-details-marker,
+.an-root .an-richtext details.an-faq-item summary::-webkit-details-marker {
   display: none;
 }
 
 .an-root .an-faq-list summary::after,
-.an-root .pt-faq summary::after {
+.an-root .pt-faq summary::after,
+.an-root .an-richtext details.an-faq-item summary::after {
   content: "+";
   position: absolute;
   right: 4px;
@@ -736,46 +740,26 @@
 }
 
 .an-root .an-faq-list details[open] summary::after,
-.an-root .pt-faq details[open] summary::after {
+.an-root .pt-faq details[open] summary::after,
+.an-root .an-richtext details.an-faq-item[open] summary::after {
   content: "\2212";
 }
 
 .an-root .an-faq-list details p,
-.an-root .pt-faq details p {
+.an-root .pt-faq details p,
+.an-root .an-richtext details.an-faq-item p,
+.an-root .an-faq-body {
   margin: 0 0 16px;
-  color: var(--an-body);
+  color: var(--an-muted);
   font-size: 15px;
   line-height: 1.65;
 }
 
-.an-root .an-richtext .pt-faq h3 {
-  margin: 18px 0 4px;
-  font-size: 16.5px;
-}
-
-.an-root .an-richtext .pt-faq p {
-  margin-bottom: 10px;
-}
-
-/* Author Box & References */
-.an-root .an-author-box {
-  background-color: var(--an-surface);
-  border-radius: var(--an-radius-md);
-  padding: 16px 20px;
-  margin-top: 34px;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--an-body);
-}
-
-.an-root .an-author-box p {
-  margin: 0 0 4px;
-}
-
-.an-root .an-author-box p:last-child {
+.an-root .an-faq-body p:last-child {
   margin-bottom: 0;
 }
 
+/* References */
 .an-root .an-refs {
   margin-top: 28px;
   font-size: 13.5px;
@@ -1163,11 +1147,6 @@
 
   .an-root .an-feat-actions .an-btn {
     min-height: 48px;
-  }
-
-  .an-root .an-author-box {
-    padding: 14px 16px;
-    font-size: 13.5px;
   }
 }
 
