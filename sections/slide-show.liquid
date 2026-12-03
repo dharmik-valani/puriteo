@@ -167,6 +167,9 @@
                                                 <source media="(max-width: 767px)"
                                                     srcset="{%- if img_url_mb.width < 320 -%}{{ img_url_mb | image_url: width: img_url_mb.width }} 320w,{%- endif -%}
                                                         {%- if img_url_mb.width >= 320 -%}{{ img_url_mb | image_url: width: 375 }} 375w,{%- endif -%}
+                                                        {%- if img_url_mb.width >= 480 -%}{{ img_url_mb | image_url: width: 480 }} 480w,{%- endif -%}
+                                                        {%- if img_url_mb.width >= 540 -%}{{ img_url_mb | image_url: width: 540 }} 540w,{%- endif -%}
+                                                        {%- if img_url_mb.width >= 600 -%}{{ img_url_mb | image_url: width: 600 }} 600w,{%- endif -%}
                                                         {%- if img_url_mb.width >= 750 -%}{{ img_url_mb | image_url: width: 750 }} 750w,{%- endif -%}
                                                         {%- if img_url_mb.width >= 1100 -%}{{ img_url_mb | image_url: width: 1100 }} 1100w,{%- endif -%}
                                                         {%- if img_url_mb.width >= 1370 -%}{{ img_url_mb | image_url: width: 1370 }} 1370w,{%- endif -%}
@@ -174,7 +177,7 @@
                                                         {%- if img_url_mb.width >= 1780 -%}{{ img_url_mb | image_url: width: 1780 }} 1780w,{%- endif -%}
                                                         {%- if img_url_mb.width >= 2000 -%}{{ img_url_mb | image_url: width: 2000 }} 2000w,{%- endif -%}
                                                         {%- if img_url_mb.width >= 2800 -%}{{ img_url_mb | image_url: width: 2800 }} 2800w{%- endif -%}"
-                                                    sizes="{% if section.settings.image != blank and section.settings.stack_images_on_mobile %}(min-width: 750px) 50vw, 100vw{% elsif section.settings.image != blank %}50vw{% else %}100vw{% endif %}"
+                                                    sizes="100vw"
                                                 >
                                                 <img srcset="{%- if img_url.width < 320 -%}{{ img_url | image_url: width: img_url.width }} 320w,{%- endif -%}
                                                         {%- if img_url.width >= 320 -%}{{ img_url | image_url: width: 375 }} 375w,{%- endif -%}
@@ -188,7 +191,7 @@
                                                         {%- if img_url.width >= 1880 -%}{{ img_url | image_url: width: 1880 }} 1880w,{%- endif -%}
                                                         {%- if img_url.width >= 2000 -%}{{ img_url | image_url: width: 2000 }} 2000w,{%- endif -%}
                                                         {%- if img_url.width >= 2800 -%}{{ img_url | image_url: width: 2800 }} 2800w{%- endif -%}"
-                                                    sizes="{% if section.settings.image != blank and section.settings.stack_images_on_mobile %}(min-width: 750px) 50vw, 100vw{% elsif section.settings.image != blank %}50vw{% else %}100vw{% endif %}"
+                                                    sizes="100vw"
                                                     src="{{ img_url | image_url: width: 750 }}"
                                                     alt="{{ img_url.alt | default: img_url_mb.alt | escape }}"
                                                     width="{{ img_url.width }}"
