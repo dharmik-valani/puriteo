@@ -16,21 +16,35 @@
 {% endfor %}
 {% endcomment %}
 User-agent: *
-Disallow: /checkout
-Disallow: /orders
-Disallow: /account
-Disallow: /search
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
 Disallow: /admin
 Disallow: /cart
+Disallow: /carts
+Disallow: /checkout
+Disallow: /checkouts/
+Disallow: /orders
+Disallow: /account
 Disallow: /login
+Disallow: /search
 Disallow: /policies
-Disallow: /?*sort_by=
-Disallow: /?*page=
-Disallow: /tag=
-
-Allow: /collections
-Allow: /products
-Allow: /blogs
+Disallow: /collections/*sort_by*
+Disallow: /collections/*+*
+Disallow: /blogs/*+*
+Disallow: /*preview_theme_id*
+Disallow: /recommendations/products
 Allow: /
 
 Sitemap: https://puriteo.in/sitemap.xml
