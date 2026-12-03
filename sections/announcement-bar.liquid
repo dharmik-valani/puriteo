@@ -162,6 +162,10 @@
                 }
 
                 initAnnouncementBarSlider() {
+                    if (typeof window.jQuery === 'undefined') {
+                        document.addEventListener('DOMContentLoaded', () => this.initAnnouncementBarSlider(), { once: true });
+                        return;
+                    }
                     if (this.announcementHasSlides && !this.announcementBarSlider.classList.contains('slick-initialized')) {
                         let showArrows;
                         this.announcementBarSlider.dataset.arrows == 'true' || this.announcementBarSlider.dataset.arrows == true ? showArrows = true : showArrows = false;
