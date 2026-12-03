@@ -45,22 +45,39 @@
     });
   }
 
-  function convertHeadingGroupToAccordion(headingList) {
-    headingList.forEach(function (heading) {
-      if (!heading.parentNode || heading.closest('details')) return;
+  function isFaqQuestionParagraph(el) {
+    if (!el || el.tagName !== 'P') return false;
+    var text = (el.textContent || '').trim();
+    if (!text || text.charAt(text.length - 1) !== '?') return false;
+    var bold = el.querySelector('strong, b');
+    return Boolean(bold && (bold.textContent || '').trim() === text);
+  }
+
+  function convertHeadingGroupToAccordion(questionNodes, stopOnQuestionParagraph) {
+    questionNodes.forEach(function (qNode) {
+      if (!qNode.parentNode || qNode.closest('details')) return;
+      if (!(qNode.textContent || '').trim()) return;
 
       var details = document.createElement('details');
       details.className = 'an-faq-item';
 
       var summary = document.createElement('summary');
-      summary.innerHTML = heading.innerHTML;
+      summary.innerHTML = qNode.innerHTML;
       details.appendChild(summary);
 
       var body = document.createElement('div');
       body.className = 'an-faq-body';
 
-      var cursor = heading.nextElementSibling;
-      while (cursor && !/^H[1-4]$/.test(cursor.tagName) && cursor.tagName !== 'SECTION' && cursor.tagName !== 'FOOTER' && cursor.tagName !== 'ASIDE' && cursor.tagName !== 'DETAILS') {
+      var cursor = qNode.nextElementSibling;
+      while (
+        cursor &&
+        !/^H[1-4]$/.test(cursor.tagName) &&
+        cursor.tagName !== 'SECTION' &&
+        cursor.tagName !== 'FOOTER' &&
+        cursor.tagName !== 'ASIDE' &&
+        cursor.tagName !== 'DETAILS' &&
+        !(stopOnQuestionParagraph && isFaqQuestionParagraph(cursor))
+      ) {
         var next = cursor.nextElementSibling;
         body.appendChild(cursor);
         cursor = next;
@@ -68,7 +85,7 @@
 
       if (body.children.length) {
         details.appendChild(body);
-        heading.parentNode.replaceChild(details, heading);
+        qNode.parentNode.replaceChild(details, qNode);
       }
     });
   }
@@ -76,33 +93,42 @@
   function transformFaqAccordions(contentEl) {
     if (!contentEl) return;
 
-    // 1. Convert any explicit .pt-faq or .an-faq containers
+    // 1. Convert headings strictly inside explicit .pt-faq or .an-faq containers
     contentEl.querySelectorAll('.pt-faq, .an-faq').forEach(function (faqContainer) {
       var headings = [].slice.call(faqContainer.querySelectorAll('h3, h4'));
-      convertHeadingGroupToAccordion(headings);
-    });
-
-    // 2. Convert standard Shopify rich-text FAQ sections (<h2>Frequently asked questions</h2> + <h3>/<h4> + <p>)
-    contentEl.querySelectorAll('h2').forEach(function (h2) {
-      if (h2.closest('.pt-faq, .an-faq')) return;
-      var text = (h2.textContent || '').toLowerCase();
-      if (text.indexOf('frequently asked') === -1 && text.indexOf('faq') === -1) return;
-
-      var parentSection = h2.closest('section');
-      if (parentSection) {
-        convertHeadingGroupToAccordion([].slice.call(parentSection.querySelectorAll('h3, h4')));
+      if (headings.length) {
+        convertHeadingGroupToAccordion(headings, false);
         return;
       }
+      var pQuestions = [].slice.call(faqContainer.children).filter(isFaqQuestionParagraph);
+      if (pQuestions.length) {
+        convertHeadingGroupToAccordion(pQuestions, true);
+      }
+    });
+
+    // 2. Convert ONLY siblings strictly between an FAQ <h2> and the next <h2>/section boundary
+    contentEl.querySelectorAll('h2').forEach(function (h2) {
+      if (h2.closest('.pt-faq, .an-faq')) return;
+      var text = (h2.textContent || '').trim().toLowerCase();
+      if (!/\bfrequently asked\b|\bfaqs?\b/.test(text)) return;
 
       var headings = [];
+      var pQuestions = [];
       var cursor = h2.nextElementSibling;
       while (cursor && cursor.tagName !== 'H2' && cursor.tagName !== 'SECTION' && cursor.tagName !== 'FOOTER' && cursor.tagName !== 'ASIDE') {
         if (cursor.tagName === 'H3' || cursor.tagName === 'H4') {
           headings.push(cursor);
+        } else if (isFaqQuestionParagraph(cursor)) {
+          pQuestions.push(cursor);
         }
         cursor = cursor.nextElementSibling;
       }
-      convertHeadingGroupToAccordion(headings);
+
+      if (headings.length) {
+        convertHeadingGroupToAccordion(headings, false);
+      } else if (pQuestions.length) {
+        convertHeadingGroupToAccordion(pQuestions, true);
+      }
     });
   }
 
