@@ -49,14 +49,17 @@
   box-sizing: border-box;
 }
 
-body [data-an-root].an-root a {
+.an-root a {
   color: var(--an-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+body [data-an-root].an-root a {
   transition: color 0.15s ease;
 }
 
-body [data-an-root].an-root a:hover {
+.an-root a:hover {
   color: var(--an-accent-hover);
 }
 
@@ -158,6 +161,9 @@ body [data-an-root].an-root a:hover {
   font-family: var(--an-font-heading);
   font-size: 16px;
   font-weight: 700;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--an-ink);
   margin: 0 0 8px;
   line-height: 1.35;
@@ -335,8 +341,15 @@ body [data-an-root].an-root a:hover {
   border-radius: var(--an-radius-sm);
   font-family: inherit;
   font-weight: 600;
+  font-style: normal;
   font-size: 14px;
   line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: none;
+  background-image: none;
+  appearance: none;
+  -webkit-appearance: none;
   cursor: pointer;
   margin-top: 6px;
   transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
@@ -407,6 +420,7 @@ body [data-an-root].an-root a:hover {
   font-size: 32px;
   line-height: 1.25;
   font-weight: 700;
+  font-style: normal;
   color: var(--an-ink);
   margin: 10px 0 10px;
   text-transform: none;
@@ -464,12 +478,25 @@ body [data-an-root].an-root a:hover {
   scroll-margin-top: var(--an-sticky-top);
 }
 
+.an-root .an-richtext h1 {
+  font-family: var(--an-font-heading);
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 700;
+  font-style: normal;
+  color: var(--an-ink);
+  margin: 34px 0 12px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .an-root .an-richtext h2,
 .an-root .an-section-heading {
   font-family: var(--an-font-heading);
   font-size: 24px;
   line-height: 1.3;
   font-weight: 700;
+  font-style: normal;
   color: var(--an-ink);
   margin: 34px 0 12px;
   scroll-margin-top: var(--an-sticky-top);
@@ -486,22 +513,53 @@ body [data-an-root].an-root a:hover {
   font-size: 18px;
   line-height: 1.4;
   font-weight: 700;
+  font-style: normal;
   color: var(--an-ink);
   margin: 22px 0 8px;
   text-transform: none;
+  letter-spacing: normal;
 }
 
-.an-root .an-richtext h4 {
+.an-root .an-richtext h4,
+.an-root .an-richtext h5,
+.an-root .an-richtext h6 {
   font-family: var(--an-font-heading);
   font-size: 16px;
   line-height: 1.4;
   font-weight: 700;
+  font-style: normal;
   color: var(--an-ink);
   margin: 18px 0 6px;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
-.an-root .an-richtext ul,
+.an-root .an-richtext strong,
+.an-root .an-richtext b {
+  font-weight: 700;
+}
+
+.an-root .an-richtext em,
+.an-root .an-richtext i {
+  font-style: italic;
+}
+
+.an-root .an-richtext hr {
+  border: 0;
+  border-top: 1px solid var(--an-border);
+  height: 0;
+  margin: 28px 0;
+  background-color: transparent;
+}
+
+.an-root .an-richtext ul {
+  list-style: disc;
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+
 .an-root .an-richtext ol {
+  list-style: decimal;
   margin: 0 0 16px;
   padding-left: 22px;
 }
