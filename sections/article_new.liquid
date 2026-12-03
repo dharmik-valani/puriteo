@@ -284,9 +284,7 @@
 
         {%- if an_ref_blocks.size > 0 -%}
           <section class="an-refs" aria-labelledby="an-refs-h-{{ section.id }}">
-            <h2 id="an-refs-h-{{ section.id }}" class="an-refs-heading">
-              {{ section.settings.references_heading | default: 'References' | escape }}
-            </h2>
+            <h2 id="an-refs-h-{{ section.id }}" class="an-refs-heading">References</h2>
             <ol>
               {%- for block in an_ref_blocks -%}
                 <li {{ block.shopify_attributes }}>
@@ -447,15 +445,6 @@
     },
     {
       "type": "range",
-      "id": "sticky_offset",
-      "label": "Sticky sidebar / scroll offset (px)",
-      "min": 20,
-      "max": 160,
-      "step": 5,
-      "default": 90
-    },
-    {
-      "type": "range",
       "id": "padding_top",
       "label": "Top padding (px)",
       "min": 0,
@@ -555,12 +544,6 @@
       "label": "Featured card subtitle (optional)"
     },
     {
-      "type": "text",
-      "id": "view_product_label",
-      "label": "View product link label",
-      "default": "View product"
-    },
-    {
       "type": "header",
       "content": "Related Products"
     },
@@ -619,20 +602,8 @@
       "default": "Add to cart"
     },
     {
-      "type": "text",
-      "id": "added_to_cart_label",
-      "label": "Added confirmation text",
-      "default": "Added!"
-    },
-    {
-      "type": "text",
-      "id": "sold_out_label",
-      "label": "Sold out button text",
-      "default": "Sold out"
-    },
-    {
       "type": "header",
-      "content": "Author, FAQs & References"
+      "content": "Author & FAQs"
     },
     {
       "type": "checkbox",
@@ -656,12 +627,6 @@
       "id": "faq_heading",
       "label": "FAQ section heading",
       "default": "Frequently asked questions"
-    },
-    {
-      "type": "text",
-      "id": "references_heading",
-      "label": "References heading",
-      "default": "References"
     },
     {
       "type": "header",
@@ -736,18 +701,6 @@
     },
     {
       "type": "color",
-      "id": "accent_hover_color",
-      "label": "Primary accent hover color",
-      "default": "#2c2766"
-    },
-    {
-      "type": "color",
-      "id": "accent_tint_color",
-      "label": "Accent soft background tint",
-      "default": "#f1effa"
-    },
-    {
-      "type": "color",
       "id": "note_bg_color",
       "label": "Callout note background",
       "default": "#fff6e0"
@@ -763,12 +716,6 @@
       "id": "badge_bg_color",
       "label": "Discount badge background",
       "default": "#e0883a"
-    },
-    {
-      "type": "color",
-      "id": "badge_text_color",
-      "label": "Discount badge text",
-      "default": "#3a2000"
     }
   ],
   "blocks": [
