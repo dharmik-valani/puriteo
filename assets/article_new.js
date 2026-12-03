@@ -45,22 +45,22 @@
     });
   }
 
-  function convertHeadingGroupToAccordion(h3List) {
-    h3List.forEach(function (h3) {
-      if (!h3.parentNode || h3.closest('details')) return;
+  function convertHeadingGroupToAccordion(headingList) {
+    headingList.forEach(function (heading) {
+      if (!heading.parentNode || heading.closest('details')) return;
 
       var details = document.createElement('details');
       details.className = 'an-faq-item';
 
       var summary = document.createElement('summary');
-      summary.innerHTML = h3.innerHTML;
+      summary.innerHTML = heading.innerHTML;
       details.appendChild(summary);
 
       var body = document.createElement('div');
       body.className = 'an-faq-body';
 
-      var cursor = h3.nextElementSibling;
-      while (cursor && !/^H[1-3]$/.test(cursor.tagName) && cursor.tagName !== 'SECTION' && cursor.tagName !== 'FOOTER' && cursor.tagName !== 'ASIDE' && cursor.tagName !== 'DETAILS') {
+      var cursor = heading.nextElementSibling;
+      while (cursor && !/^H[1-4]$/.test(cursor.tagName) && cursor.tagName !== 'SECTION' && cursor.tagName !== 'FOOTER' && cursor.tagName !== 'ASIDE' && cursor.tagName !== 'DETAILS') {
         var next = cursor.nextElementSibling;
         body.appendChild(cursor);
         cursor = next;
@@ -68,7 +68,7 @@
 
       if (body.children.length) {
         details.appendChild(body);
-        h3.parentNode.replaceChild(details, h3);
+        heading.parentNode.replaceChild(details, heading);
       }
     });
   }
@@ -78,11 +78,11 @@
 
     // 1. Convert any explicit .pt-faq or .an-faq containers
     contentEl.querySelectorAll('.pt-faq, .an-faq').forEach(function (faqContainer) {
-      var headings = [].slice.call(faqContainer.querySelectorAll('h3'));
+      var headings = [].slice.call(faqContainer.querySelectorAll('h3, h4'));
       convertHeadingGroupToAccordion(headings);
     });
 
-    // 2. Convert standard Shopify rich-text FAQ sections (<h2>Frequently asked questions</h2> + <h3>/<p>)
+    // 2. Convert standard Shopify rich-text FAQ sections (<h2>Frequently asked questions</h2> + <h3>/<h4> + <p>)
     contentEl.querySelectorAll('h2').forEach(function (h2) {
       if (h2.closest('.pt-faq, .an-faq')) return;
       var text = (h2.textContent || '').toLowerCase();
@@ -90,14 +90,14 @@
 
       var parentSection = h2.closest('section');
       if (parentSection) {
-        convertHeadingGroupToAccordion([].slice.call(parentSection.querySelectorAll('h3')));
+        convertHeadingGroupToAccordion([].slice.call(parentSection.querySelectorAll('h3, h4')));
         return;
       }
 
       var headings = [];
       var cursor = h2.nextElementSibling;
       while (cursor && cursor.tagName !== 'H2' && cursor.tagName !== 'SECTION' && cursor.tagName !== 'FOOTER' && cursor.tagName !== 'ASIDE') {
-        if (cursor.tagName === 'H3') {
+        if (cursor.tagName === 'H3' || cursor.tagName === 'H4') {
           headings.push(cursor);
         }
         cursor = cursor.nextElementSibling;

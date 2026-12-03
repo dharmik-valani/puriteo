@@ -778,13 +778,15 @@ body [data-an-root].an-root a {
 
 .an-root .an-faq-list details,
 .an-root .pt-faq details,
-.an-root .an-richtext details.an-faq-item {
+.an-root .an-richtext details {
+  display: block;
   border-bottom: 1px solid var(--an-border);
 }
 
 .an-root .an-faq-list summary,
 .an-root .pt-faq summary,
-.an-root .an-richtext details.an-faq-item summary {
+.an-root .an-richtext details summary {
+  display: block;
   list-style: none;
   cursor: pointer;
   position: relative;
@@ -797,13 +799,13 @@ body [data-an-root].an-root a {
 
 .an-root .an-faq-list summary::-webkit-details-marker,
 .an-root .pt-faq summary::-webkit-details-marker,
-.an-root .an-richtext details.an-faq-item summary::-webkit-details-marker {
+.an-root .an-richtext details summary::-webkit-details-marker {
   display: none;
 }
 
 .an-root .an-faq-list summary::after,
 .an-root .pt-faq summary::after,
-.an-root .an-richtext details.an-faq-item summary::after {
+.an-root .an-richtext details summary::after {
   content: "+";
   position: absolute;
   right: 4px;
@@ -816,13 +818,13 @@ body [data-an-root].an-root a {
 
 .an-root .an-faq-list details[open] summary::after,
 .an-root .pt-faq details[open] summary::after,
-.an-root .an-richtext details.an-faq-item[open] summary::after {
+.an-root .an-richtext details[open] summary::after {
   content: "\2212";
 }
 
 .an-root .an-faq-list details p,
 .an-root .pt-faq details p,
-.an-root .an-richtext details.an-faq-item p,
+.an-root .an-richtext details p,
 .an-root .an-faq-body {
   margin: 0 0 16px;
   color: var(--an-muted);
