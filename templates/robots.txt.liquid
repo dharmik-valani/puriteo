@@ -1,36 +1,36 @@
-# robots.txt - https://puriteo.in/
-# All search engines and AI assistants are welcome.
+{%- comment -%}# we use Shopify as our ecommerce platform{% endcomment %}
+{%- comment -%}
+# Caution! Please read https://help.shopify.com/en/manual/promoting-marketing/seo/editing-robots-txt before proceeding to make changes to this file.
+{% endcomment %}
+{%- comment -%}
+{% for group in robots.default_groups %}
+  {{- group.user_agent -}}
 
+  {% for rule in group.rules %}
+    {{- rule -}}
+  {% endfor %}
+
+  {%- if group.sitemap != blank -%}
+    {{ group.sitemap }}
+  {%- endif -%}
+{% endfor %}
+{% endcomment %}
 User-agent: *
-User-agent: Googlebot
-User-agent: Google-Extended
-User-agent: Bingbot
-User-agent: OAI-SearchBot
-User-agent: ChatGPT-User
-User-agent: GPTBot
-User-agent: Claude-SearchBot
-User-agent: Claude-User
-User-agent: ClaudeBot
-User-agent: PerplexityBot
-User-agent: Perplexity-User
-User-agent: Applebot-Extended
-User-agent: meta-externalagent
-User-agent: Amazonbot
-Disallow: /admin
-Disallow: /cart
-Disallow: /carts
 Disallow: /checkout
-Disallow: /checkouts/
 Disallow: /orders
 Disallow: /account
-Disallow: /login
 Disallow: /search
+Disallow: /admin
+Disallow: /cart
+Disallow: /login
 Disallow: /policies
-Disallow: /collections/*sort_by*
-Disallow: /collections/*+*
-Disallow: /blogs/*+*
-Disallow: /*preview_theme_id*
-Disallow: /recommendations/products
+Disallow: /?*sort_by=
+Disallow: /?*page=
+Disallow: /tag=
+
+Allow: /collections
+Allow: /products
+Allow: /blogs
 Allow: /
 
 Sitemap: https://puriteo.in/sitemap.xml
