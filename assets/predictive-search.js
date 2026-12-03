@@ -35,13 +35,11 @@ class PredictiveSearch extends HTMLElement {
       this.closeStickySearchButton.addEventListener('click', this.onCloseStickySearchClick.bind(this));
     }
     this.input.addEventListener('click', this.doBeforeQuickSearchProduct.bind(this));
-    if(window.innerWidth <= 1024){
-        if(document.querySelector('[data-search-mobile]')){
-            document.querySelectorAll('[data-search-mobile]').forEach((button) => {
-                button.addEventListener('click', this.doBeforeQuickSearchProduct.bind(this));
-            });
-        }
-    }
+    document.addEventListener('click', (event) => {
+      if (event.target?.closest?.('[data-search-mobile]') && window.matchMedia('(max-width: 1024px)').matches) {
+        this.doBeforeQuickSearchProduct();
+      }
+    });
   }
 
   doBeforeQuickSearchProduct(){
