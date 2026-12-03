@@ -79,14 +79,14 @@
     --an-muted: {{ section.settings.muted_color }};
     --an-border: {{ section.settings.border_color }};
     --an-accent: {{ section.settings.accent_color }};
-    --an-accent-hover: {{ section.settings.accent_hover_color }};
-    --an-accent-tint: {{ section.settings.accent_tint_color }};
+    --an-accent-hover: {{ section.settings.accent_color | color_darken: 12 }};
+    --an-accent-tint: {{ section.settings.accent_color | color_modify: 'alpha', 0.08 }};
     --an-note-bg: {{ section.settings.note_bg_color }};
     --an-note-border: {{ section.settings.note_border_color }};
     --an-badge-bg: {{ section.settings.badge_bg_color }};
-    --an-badge-text: {{ section.settings.badge_text_color }};
+    --an-badge-text: #3a2000;
     --an-max-width: {{ section.settings.container_width }}px;
-    --an-sticky-top: {{ section.settings.sticky_offset }}px;
+    --an-sticky-top: 90px;
     padding-top: {{ section.settings.padding_top }}px;
     padding-bottom: {{ section.settings.padding_bottom }}px;
   }
@@ -121,8 +121,8 @@
                     first_badge_text: section.settings.first_product_badge,
                     promo_pill_text: section.settings.product_promo_pill,
                     add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: section.settings.added_to_cart_label,
-                    sold_out_label: section.settings.sold_out_label
+                    added_to_cart_label: 'Added!',
+                    sold_out_label: 'Sold out'
                   -%}
                 {%- endfor -%}
               {%- elsif section.settings.related_products != blank -%}
@@ -133,8 +133,8 @@
                     first_badge_text: section.settings.first_product_badge,
                     promo_pill_text: section.settings.product_promo_pill,
                     add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: section.settings.added_to_cart_label,
-                    sold_out_label: section.settings.sold_out_label
+                    added_to_cart_label: 'Added!',
+                    sold_out_label: 'Sold out'
                   -%}
                 {%- endfor -%}
               {%- elsif section.settings.related_collection != blank -%}
@@ -145,8 +145,8 @@
                     first_badge_text: section.settings.first_product_badge,
                     promo_pill_text: section.settings.product_promo_pill,
                     add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: section.settings.added_to_cart_label,
-                    sold_out_label: section.settings.sold_out_label
+                    added_to_cart_label: 'Added!',
+                    sold_out_label: 'Sold out'
                   -%}
                 {%- endfor -%}
               {%- endif -%}
@@ -160,7 +160,7 @@
         {%- if section.settings.show_breadcrumb -%}
           <nav class="an-crumb" aria-label="Breadcrumb">
             <ol>
-              <li><a href="{{ routes.root_url }}">{{ 'general.breadcrumbs.home' | t | default: 'Home' }}</a></li>
+              <li><a href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a></li>
               <li><a href="{{ blog.url }}">{{ blog.title | escape }}</a></li>
               <li aria-current="page">{{ article.title | escape }}</li>
             </ol>
@@ -215,9 +215,9 @@
               label_text: section.settings.featured_product_label,
               subtitle_text: section.settings.featured_product_subtitle,
               add_to_cart_label: section.settings.add_to_cart_label,
-              added_to_cart_label: section.settings.added_to_cart_label,
-              view_product_label: section.settings.view_product_label,
-              sold_out_label: section.settings.sold_out_label
+              added_to_cart_label: 'Added!',
+              view_product_label: 'View product',
+              sold_out_label: 'Sold out'
             -%}
           {%- endif -%}
         {%- endcapture -%}
