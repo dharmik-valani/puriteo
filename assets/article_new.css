@@ -24,8 +24,8 @@
   --an-radius-lg: 16px;
   --an-max-width: 1120px;
   --an-sticky-top: 90px;
-  --an-font-body: var(--font-body-family, 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif);
-  --an-font-heading: var(--font-heading-family, var(--an-font-body));
+  --an-font-body: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --an-font-heading: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
   display: block;
   width: 100%;
@@ -33,7 +33,12 @@
   color: var(--an-body);
   font-family: var(--an-font-body);
   font-size: 16.5px;
+  font-weight: 400;
+  font-style: normal;
   line-height: 1.75;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
   box-sizing: border-box;
   padding: 24px 16px 48px;
 }
@@ -44,14 +49,26 @@
   box-sizing: border-box;
 }
 
-.an-root a {
+body [data-an-root].an-root a {
   color: var(--an-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
+  transition: color 0.15s ease;
 }
 
-.an-root a:hover {
+body [data-an-root].an-root a:hover {
   color: var(--an-accent-hover);
+}
+
+.an-root h1 a,
+.an-root h2 a,
+.an-root h3 a,
+.an-root h4 a,
+.an-root h5 a,
+.an-root h6 a {
+  display: inline;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .an-root a:focus-visible,

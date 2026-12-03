@@ -225,19 +225,12 @@
           return res.json();
         })
         .then(function () {
-          return fetch(rootPath + 'cart.js', { headers: { Accept: 'application/json' } }).then(function (r) {
-            return r.json();
-          });
-        })
-        .then(function (cart) {
-          document.querySelectorAll('[data-cart-count]').forEach(function (el) {
-            el.textContent = cart.item_count;
-          });
-
-          if (window.quick_cart && window.quick_cart.show && window.halo && typeof window.halo.updateSidebarCart === 'function') {
-            document.body.classList.add('cart-sidebar-show');
-            window.halo.updateSidebarCart(cart);
-          }
+          root.dispatchEvent(
+            new CustomEvent('an:cart:added', {
+              bubbles: false,
+              detail: { variantId: Number(variantId) }
+            })
+          );
 
           btn.textContent = addedLabel;
           setTimeout(function () {
