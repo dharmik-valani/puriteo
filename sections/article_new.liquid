@@ -26,11 +26,6 @@
   assign an_faq_blocks = section.blocks | where: 'type', 'faq_item'
   assign an_ref_blocks = section.blocks | where: 'type', 'reference_item'
 
-  assign an_reviewer = article.metafields.custom.reviewed_by.value
-  if an_reviewer == blank
-    assign an_reviewer = section.settings.reviewed_by
-  endif
-
   assign an_related_limit = section.settings.related_articles_limit | default: 3
   assign an_related_handles = ''
   assign an_related_count = 0
@@ -266,20 +261,6 @@
               <a class="an-tag-pill" href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag }}</a>
             {%- endfor -%}
           </div>
-        {%- endif -%}
-
-        {%- if section.settings.show_author_box -%}
-          <footer class="an-author-box">
-            {%- if article.author != blank -%}
-              <p><strong>Written by {{ article.author | escape }}</strong></p>
-            {%- endif -%}
-            {%- if an_reviewer != blank -%}
-              <p><strong>Medically reviewed by {{ an_reviewer | escape }}</strong></p>
-            {%- endif -%}
-            {%- if section.settings.author_disclaimer != blank -%}
-              <p>{{ section.settings.author_disclaimer | escape }}</p>
-            {%- endif -%}
-          </footer>
         {%- endif -%}
 
         {%- if an_ref_blocks.size > 0 -%}
@@ -603,24 +584,7 @@
     },
     {
       "type": "header",
-      "content": "Author & FAQs"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_author_box",
-      "label": "Show author box",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "reviewed_by",
-      "label": "Default reviewer name (optional)"
-    },
-    {
-      "type": "textarea",
-      "id": "author_disclaimer",
-      "label": "Author disclaimer",
-      "default": "This article is for general information and is not medical advice."
+      "content": "FAQs"
     },
     {
       "type": "text",
