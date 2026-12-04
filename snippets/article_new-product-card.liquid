@@ -1,0 +1,87 @@
+{%- comment -%}
+  Standalone Product Card for article_new template.
+  Uses only .an-* classes so it never collides with theme product cards.
+{%- endcomment -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign price = current_variant.price | default: product.price
+  assign compare_at = current_variant.compare_at_price | default: product.compare_at_price
+  assign discount_pct = 0
+  if compare_at > price and compare_at > 0
+    assign diff = compare_at | minus: price
+    assign discount_pct = diff | times: 100 | divided_by: compare_at
+  endif
+
+  assign badge_label = ''
+  if is_first and first_badge_text != blank
+    assign badge_label = first_badge_text
+  elsif product.tags contains 'bestseller' or product.tags contains 'Bestseller' or product.tags contains 'BESTSELLER'
+    assign badge_label = 'BESTSELLER'
+  endif
+-%}
+
+<li class="an-prod-card">
+  {%- if badge_label != blank -%}
+    <span class="an-prod-badge">{{ badge_label | escape }}</span>
+  {%- endif -%}
+
+  <a class="an-prod-media" href="{{ product.url }}">
+    {%- if product.featured_image != blank -%}
+      <img
+        class="an-prod-img"
+        src="{{ product.featured_image | image_url: width: 600 }}"
+        srcset="
+          {{ product.featured_image | image_url: width: 320 }} 320w,
+          {{ product.featured_image | image_url: width: 480 }} 480w,
+          {{ product.featured_image | image_url: width: 600 }} 600w
+        "
+        sizes="(max-width: 900px) 76vw, 290px"
+        width="400"
+        height="300"
+        loading="lazy"
+        alt="{{ product.featured_image.alt | default: product.title | escape }}"
+      >
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'an-prod-img' }}
+    {%- endif -%}
+  </a>
+
+  <div class="an-prod-body">
+    {%- if product.type != blank -%}
+      <span class="an-prod-chip">{{ product.type | escape }}</span>
+    {%- endif -%}
+
+    <a class="an-prod-name" href="{{ product.url }}">{{ product.title | escape }}</a>
+
+    {%- if promo_pill_text != blank -%}
+      <span class="an-prod-pill">{{ promo_pill_text | escape }}</span>
+    {%- endif -%}
+
+    <span class="an-prod-price">
+      <b>{{ price | money }}</b>
+      {%- if compare_at > price -%}
+        <s>{{ compare_at | money }}</s>
+        {%- if discount_pct > 0 -%}
+          <em>({{ discount_pct }}% OFF)</em>
+        {%- endif -%}
+      {%- endif -%}
+    </span>
+
+    {%- if current_variant.available -%}
+      <button
+        type="button"
+        class="an-btn"
+        data-an-add-to-cart
+        data-variant-id="{{ current_variant.id }}"
+        data-product-url="{{ product.url }}"
+        data-added-text="{{ added_to_cart_label | default: 'Added!' | escape }}"
+      >
+        {{ add_to_cart_label | default: 'Add to cart' | escape }}
+      </button>
+    {%- else -%}
+      <button type="button" class="an-btn is-soldout" disabled>
+        {{ sold_out_label | default: 'Sold out' | escape }}
+      </button>
+    {%- endif -%}
+  </div>
+</li>
