@@ -137,7 +137,7 @@ body [data-an-root].an-root a {
   grid-column: 2;
   grid-row: 3;
   min-width: 0;
-  margin-top: 38px;
+  margin-top: 20px;
 }
 
 .an-root .an-layout.an-layout--no-aside {
@@ -508,6 +508,11 @@ body [data-an-root].an-root a {
   color: var(--an-body);
   font-size: 16.5px;
   line-height: 1.75;
+}
+
+.an-root .an-richtext> :last-child,
+.an-root .an-richtext>section:last-child> :last-child {
+  margin-bottom: 0;
 }
 
 .an-root .an-richtext p {
@@ -1188,13 +1193,13 @@ body [data-an-root].an-root a {
   .an-root .an-related-products {
     order: 4;
     width: 100%;
-    margin-top: 32px;
+    margin-top: 18px;
   }
 
   .an-root .an-more {
     order: 5;
     width: 100%;
-    margin-top: 32px;
+    margin-top: 18px;
   }
 
   /* Mobile Breadcrumb */
