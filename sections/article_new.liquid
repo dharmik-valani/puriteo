@@ -15,9 +15,44 @@
     assign an_featured_product = section.settings.featured_product
   endif
 
+  assign an_related_products_limit = section.settings.related_products_limit | default: 3
   assign an_meta_products = article.metafields.custom.related_products.value
+  assign an_extracted_handles = ''
+  assign an_extracted_count = 0
+
+  if an_meta_products == blank and article.content contains '/products/'
+    assign an_seen_handles = '||'
+    assign an_link_parts = article.content | split: '/products/'
+    assign an_lookup_budget = 0
+
+    for part in an_link_parts
+      if forloop.first
+        continue
+      endif
+      if an_extracted_count >= an_related_products_limit or an_lookup_budget >= 15
+        break
+      endif
+
+      assign raw_handle = part | split: '"' | first | split: "'" | first | split: '?' | first | split: '#' | first | split: '/' | first | split: '<' | first | split: ' ' | first | split: '&' | first | downcase | strip
+      if raw_handle != blank
+        assign handle_token = '||' | append: raw_handle | append: '||'
+        unless an_seen_handles contains handle_token
+          assign an_seen_handles = an_seen_handles | append: raw_handle | append: '||'
+          assign an_lookup_budget = an_lookup_budget | plus: 1
+          assign candidate_product = all_products[raw_handle]
+          if candidate_product != blank
+            assign an_extracted_handles = an_extracted_handles | append: raw_handle | append: '||'
+            assign an_extracted_count = an_extracted_count | plus: 1
+          endif
+        endunless
+      endif
+    endfor
+  endif
+
   assign an_has_related_products = false
   if an_meta_products != blank
+    assign an_has_related_products = true
+  elsif an_extracted_count > 0
     assign an_has_related_products = true
   elsif section.settings.related_products != blank
     assign an_has_related_products = true
@@ -109,45 +144,82 @@
             <span class="an-side-heading" id="an-rel-prod-h-{{ section.id }}">
               {{ section.settings.related_products_heading | escape }}
             </span>
-            <ul class="an-product-list">
-              {%- if an_meta_products != blank -%}
-                {%- for prod in an_meta_products limit: section.settings.related_products_limit -%}
-                  {%- render 'article_new-product-card',
-                    product: prod,
-                    is_first: forloop.first,
-                    first_badge_text: section.settings.first_product_badge,
-                    promo_pill_text: section.settings.product_promo_pill,
-                    add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: 'Added!',
-                    sold_out_label: 'Sold out'
-                  -%}
-                {%- endfor -%}
-              {%- elsif section.settings.related_products != blank -%}
-                {%- for prod in section.settings.related_products limit: section.settings.related_products_limit -%}
-                  {%- render 'article_new-product-card',
-                    product: prod,
-                    is_first: forloop.first,
-                    first_badge_text: section.settings.first_product_badge,
-                    promo_pill_text: section.settings.product_promo_pill,
-                    add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: 'Added!',
-                    sold_out_label: 'Sold out'
-                  -%}
-                {%- endfor -%}
-              {%- elsif section.settings.related_collection != blank -%}
-                {%- for prod in section.settings.related_collection.products limit: section.settings.related_products_limit -%}
-                  {%- render 'article_new-product-card',
-                    product: prod,
-                    is_first: forloop.first,
-                    first_badge_text: section.settings.first_product_badge,
-                    promo_pill_text: section.settings.product_promo_pill,
-                    add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: 'Added!',
-                    sold_out_label: 'Sold out'
-                  -%}
-                {%- endfor -%}
-              {%- endif -%}
-            </ul>
+            <div class="an-carousel an-carousel--products" data-an-carousel="products">
+              <div class="an-carousel__viewport">
+                <ul class="an-product-list" data-an-track>
+                  {%- if an_meta_products != blank -%}
+                    {%- for prod in an_meta_products limit: an_related_products_limit -%}
+                      <li class="an-product-item product" data-an-slide>
+                        {%- render 'product-grid-layout',
+                          product_card_product: prod,
+                          media_size: settings.product_block_image_ratio,
+                          portrait_aspect_ratio: settings.portrait_height,
+                          serial: forloop.index,
+                          sectionId: section.id,
+                          loading: true
+                        -%}
+                      </li>
+                    {%- endfor -%}
+                  {%- elsif an_extracted_count > 0 -%}
+                    {%- assign an_extracted_array = an_extracted_handles | split: '||' -%}
+                    {%- for handle_item in an_extracted_array -%}
+                      {%- if handle_item != blank -%}
+                        {%- assign prod = all_products[handle_item] -%}
+                        {%- if prod != blank -%}
+                          <li class="an-product-item product" data-an-slide>
+                            {%- render 'product-grid-layout',
+                              product_card_product: prod,
+                              media_size: settings.product_block_image_ratio,
+                              portrait_aspect_ratio: settings.portrait_height,
+                              serial: forloop.index,
+                              sectionId: section.id,
+                              loading: true
+                            -%}
+                          </li>
+                        {%- endif -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- elsif section.settings.related_products != blank -%}
+                    {%- for prod in section.settings.related_products limit: an_related_products_limit -%}
+                      <li class="an-product-item product" data-an-slide>
+                        {%- render 'product-grid-layout',
+                          product_card_product: prod,
+                          media_size: settings.product_block_image_ratio,
+                          portrait_aspect_ratio: settings.portrait_height,
+                          serial: forloop.index,
+                          sectionId: section.id,
+                          loading: true
+                        -%}
+                      </li>
+                    {%- endfor -%}
+                  {%- elsif section.settings.related_collection != blank -%}
+                    {%- for prod in section.settings.related_collection.products limit: an_related_products_limit -%}
+                      <li class="an-product-item product" data-an-slide>
+                        {%- render 'product-grid-layout',
+                          product_card_product: prod,
+                          media_size: settings.product_block_image_ratio,
+                          portrait_aspect_ratio: settings.portrait_height,
+                          serial: forloop.index,
+                          sectionId: section.id,
+                          loading: true
+                        -%}
+                      </li>
+                    {%- endfor -%}
+                  {%- endif -%}
+                </ul>
+                <button type="button" class="an-carousel__arrow an-carousel__arrow--prev is-disabled" data-an-prev aria-label="Previous products" disabled aria-disabled="true" hidden>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button type="button" class="an-carousel__arrow an-carousel__arrow--next" data-an-next aria-label="Next products" hidden>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M5.5 2.5L11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="an-carousel__dots" data-an-dots role="tablist" aria-label="Related product slides" hidden></div>
+            </div>
           </section>
         {%- endif -%}
       </aside>
@@ -288,59 +360,74 @@
           <h2 id="an-more-h-{{ section.id }}" class="an-more-heading">
             {{ section.settings.related_articles_heading | default: 'You may also like' | escape }}
           </h2>
-          <ul class="an-reads">
-            {%- assign an_handle_array = an_related_handles | split: '||' -%}
-            {%- for handle_item in an_handle_array -%}
-              {%- if handle_item != blank -%}
-                {%- assign rel_article = articles[handle_item] -%}
-                {%- if rel_article == blank -%}
-                  {%- assign rel_full_handle = blog.handle | append: '/' | append: handle_item -%}
-                  {%- assign rel_article = articles[rel_full_handle] -%}
-                {%- endif -%}
-                {%- if rel_article == blank -%}
-                  {%- for candidate in blog.articles -%}
-                    {%- if candidate.handle == handle_item -%}
-                      {%- assign rel_article = candidate -%}
-                      {%- break -%}
+          <div class="an-carousel an-carousel--blogs" data-an-carousel="blogs">
+            <div class="an-carousel__viewport">
+              <ul class="an-reads" data-an-track>
+                {%- assign an_handle_array = an_related_handles | split: '||' -%}
+                {%- for handle_item in an_handle_array -%}
+                  {%- if handle_item != blank -%}
+                    {%- assign rel_article = articles[handle_item] -%}
+                    {%- if rel_article == blank -%}
+                      {%- assign rel_full_handle = blog.handle | append: '/' | append: handle_item -%}
+                      {%- assign rel_article = articles[rel_full_handle] -%}
                     {%- endif -%}
-                  {%- endfor -%}
-                {%- endif -%}
-                {%- if rel_article != blank -%}
-                  <li>
-                    <a class="an-read-card" href="{{ rel_article.url }}">
-                      {%- if rel_article.image != blank -%}
-                        <img
-                          class="an-read-img"
-                          src="{{ rel_article.image | image_url: width: 640 }}"
-                          srcset="
-                            {{ rel_article.image | image_url: width: 360 }} 360w,
-                            {{ rel_article.image | image_url: width: 640 }} 640w
-                          "
-                          sizes="(max-width: 900px) 82vw, 250px"
-                          width="640"
-                          height="360"
-                          loading="lazy"
-                          alt="{{ rel_article.image.alt | default: rel_article.title | escape }}"
-                        >
-                      {%- else -%}
-                        <span class="an-read-placeholder">{{ blog.title | escape }}</span>
-                      {%- endif -%}
-                      <span class="an-read-body">
-                        <span class="an-read-cat">
-                          {%- if rel_article.tags.size > 0 -%}
-                            {{ rel_article.tags.first | escape }}
+                    {%- if rel_article == blank -%}
+                      {%- for candidate in blog.articles -%}
+                        {%- if candidate.handle == handle_item -%}
+                          {%- assign rel_article = candidate -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- if rel_article != blank -%}
+                      <li data-an-slide>
+                        <a class="an-read-card" href="{{ rel_article.url }}">
+                          {%- if rel_article.image != blank -%}
+                            <img
+                              class="an-read-img"
+                              src="{{ rel_article.image | image_url: width: 640 }}"
+                              srcset="
+                                {{ rel_article.image | image_url: width: 360 }} 360w,
+                                {{ rel_article.image | image_url: width: 640 }} 640w
+                              "
+                              sizes="(max-width: 900px) 82vw, 250px"
+                              width="640"
+                              height="360"
+                              loading="lazy"
+                              alt="{{ rel_article.image.alt | default: rel_article.title | escape }}"
+                            >
                           {%- else -%}
-                            {{ blog.title | escape }}
+                            <span class="an-read-placeholder">{{ blog.title | escape }}</span>
                           {%- endif -%}
-                        </span>
-                        <span class="an-read-title">{{ rel_article.title | escape }}</span>
-                      </span>
-                    </a>
-                  </li>
-                {%- endif -%}
-              {%- endif -%}
-            {%- endfor -%}
-          </ul>
+                          <span class="an-read-body">
+                            <span class="an-read-cat">
+                              {%- if rel_article.tags.size > 0 -%}
+                                {{ rel_article.tags.first | escape }}
+                              {%- else -%}
+                                {{ blog.title | escape }}
+                              {%- endif -%}
+                            </span>
+                            <span class="an-read-title">{{ rel_article.title | escape }}</span>
+                          </span>
+                        </a>
+                      </li>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+              <button type="button" class="an-carousel__arrow an-carousel__arrow--prev is-disabled" data-an-prev aria-label="Previous articles" disabled aria-disabled="true" hidden>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button type="button" class="an-carousel__arrow an-carousel__arrow--next" data-an-next aria-label="Next articles" hidden>
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M5.5 2.5L11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="an-carousel__dots" data-an-dots role="tablist" aria-label="Related article slides" hidden></div>
+          </div>
         </section>
       {%- endif -%}
 
@@ -532,7 +619,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Uses metafield custom.related_products first, then the product list below, then the selected collection."
+      "content": "Uses metafield custom.related_products first, then auto-detects /products/ links in the article content, then the product list below, then the selected collection."
     },
     {
       "type": "checkbox",
