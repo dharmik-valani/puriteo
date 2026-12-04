@@ -1216,7 +1216,7 @@ body [data-an-root].an-root a {
     overflow-wrap: break-word;
   }
 
-  /* Mobile Title & Centered Pipe Meta */
+  /* Mobile Title & Pipe Meta */
   .an-root .an-title {
     font-size: 25px;
     color: var(--an-accent);
@@ -1224,7 +1224,7 @@ body [data-an-root].an-root a {
   }
 
   .an-root .an-meta {
-    justify-content: center;
+    justify-content: flex-start;
     gap: 3px 0;
     font-size: 12.5px;
     border-bottom: none;
