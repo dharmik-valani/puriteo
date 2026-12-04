@@ -142,19 +142,32 @@
     var targets = [];
     var outerShopifySection = root.closest('section[id]');
 
-    var contentHeadings = contentEl.querySelectorAll('h2');
-    contentHeadings.forEach(function (h2) {
-      if (h2.closest('.an-refs') || h2.dataset.anTocIgnore === 'true') return;
-      var text = (h2.textContent || '').trim();
+    var rawLevels = tocNav.getAttribute('data-an-toc-levels') || 'h2';
+    var tocSelector = rawLevels === 'h2,h3' ? 'h2, h3' : 'h2';
+    var contentHeadings = contentEl.querySelectorAll(tocSelector);
+    contentHeadings.forEach(function (heading) {
+      if (
+        heading.closest('.an-refs') ||
+        heading.closest('details') ||
+        heading.dataset.anTocIgnore === 'true'
+      ) {
+        return;
+      }
+      var text = (heading.textContent || '').trim();
       if (!text) return;
 
-      if (!h2.id || usedIds[h2.id]) {
-        h2.id = slugify(text, usedIds);
+      if (!heading.id || usedIds[heading.id]) {
+        heading.id = slugify(text, usedIds);
       } else {
-        usedIds[h2.id] = true;
+        usedIds[heading.id] = true;
       }
 
-      targets.push({ id: h2.id, label: text, el: h2 });
+      targets.push({
+        id: heading.id,
+        label: text,
+        el: heading,
+        isSub: heading.tagName === 'H3'
+      });
     });
 
     var extraHeadings = root.querySelectorAll('[data-an-toc-heading]');
@@ -178,6 +191,12 @@
 
     if (!targets.length) {
       tocNav.setAttribute('hidden', '');
+      var layoutEl = root.querySelector('.an-layout');
+      var asideEl = root.querySelector('.an-aside');
+      if (layoutEl && asideEl && !asideEl.querySelector('.an-related-products')) {
+        asideEl.setAttribute('hidden', '');
+        layoutEl.classList.add('an-layout--no-aside');
+      }
       return;
     }
 
@@ -205,6 +224,9 @@
 
     targets.forEach(function (item, idx) {
       var li = document.createElement('li');
+      if (item.isSub) {
+        li.className = 'an-toc-item--sub';
+      }
       var a = document.createElement('a');
       a.href = '#' + item.id;
       a.textContent = item.label;
@@ -240,6 +262,10 @@
     });
 
     tocNav.removeAttribute('hidden');
+    var layoutEl = root.querySelector('.an-layout');
+    var asideEl = root.querySelector('.an-aside');
+    if (asideEl) asideEl.removeAttribute('hidden');
+    if (layoutEl) layoutEl.classList.remove('an-layout--no-aside');
 
     if (root._anTocCleanup) {
       root._anTocCleanup();
@@ -499,7 +525,7 @@
         var maxScroll = getMaxScroll();
         var slideLeft = Math.max(0, targetSlide.offsetLeft - track.offsetLeft);
         var targetLeft =
-        clampedPage >= maxPage ? maxScroll : Math.min(maxScroll, slideLeft);
+          clampedPage >= maxPage ? maxScroll : Math.min(maxScroll, slideLeft);
         var prefersReduced =
           window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -547,7 +573,10 @@
 
       function updateUI() {
         rafId = 0;
-        if (!root.isConnected) return;
+        if (!root.isConnected) {
+          if (root._anCarouselsCleanup) root._anCarouselsCleanup();
+          return;
+        }
 
         var maxScroll = getMaxScroll();
         var hasOverflow = hasHorizontalOverflow();
@@ -614,11 +643,13 @@
       if (nextBtn) nextBtn.addEventListener('click', onNext);
       track.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onResize, { passive: true });
+      window.addEventListener('load', onResize);
 
       var ro = null;
       if (typeof ResizeObserver !== 'undefined') {
         ro = new ResizeObserver(onResize);
         ro.observe(track);
+        if (slides[0]) ro.observe(slides[0]);
       }
 
       window.requestAnimationFrame(updateUI);
@@ -628,6 +659,7 @@
         if (nextBtn) nextBtn.removeEventListener('click', onNext);
         track.removeEventListener('scroll', onScroll);
         window.removeEventListener('resize', onResize);
+        window.removeEventListener('load', onResize);
         if (ro) ro.disconnect();
         window.clearTimeout(resizeTimer);
         if (rafId) {

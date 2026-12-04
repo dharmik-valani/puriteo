@@ -140,6 +140,16 @@ body [data-an-root].an-root a {
   margin-top: 38px;
 }
 
+.an-root .an-layout.an-layout--no-aside {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.an-root .an-layout.an-layout--no-aside .an-header,
+.an-root .an-layout.an-layout--no-aside .an-main,
+.an-root .an-layout.an-layout--no-aside .an-more {
+  grid-column: 1;
+}
+
 /* Sidebar: Table of Contents */
 .an-root .an-toc {
   border: 1px solid var(--an-border);
@@ -203,6 +213,11 @@ body [data-an-root].an-root a {
   background-color: var(--an-accent-tint);
   color: var(--an-accent);
   font-weight: 600;
+}
+
+.an-root .an-toc-list .an-toc-item--sub a {
+  padding-left: 22px;
+  font-size: 13.5px;
 }
 
 /* Sidebar: Related Products */

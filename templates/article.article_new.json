@@ -11,6 +11,42 @@
   "sections": {
     "main": {
       "type": "article_new",
+      "blocks": {
+        "toc": {
+          "type": "table_of_contents",
+          "settings": {
+            "toc_heading": "Table of contents",
+            "toc_levels": "h2",
+            "include_faq_heading": true
+          }
+        },
+        "related_products": {
+          "type": "related_products",
+          "settings": {
+            "related_products_heading": "Related products",
+            "auto_detect_links": true,
+            "related_products_limit": 3,
+            "show_carousel_arrows": true,
+            "show_carousel_dots": true
+          }
+        },
+        "related_articles": {
+          "type": "related_articles",
+          "settings": {
+            "related_articles_heading": "You may also like",
+            "related_articles_limit": 3,
+            "match_by_tags": true,
+            "show_article_category": true,
+            "show_carousel_arrows": true,
+            "show_carousel_dots": true
+          }
+        }
+      },
+      "block_order": [
+        "toc",
+        "related_products",
+        "related_articles"
+      ],
       "settings": {
         "container_width": 1120,
         "padding_top": 24,
@@ -21,20 +57,12 @@
         "show_read_time": true,
         "show_hero_image": true,
         "show_tags": false,
-        "show_toc": true,
-        "toc_heading": "Table of contents",
+        "sticky_top_offset": 90,
         "show_featured_product": true,
         "featured_product_label": "Featured in this article",
-        "show_related_products": true,
-        "related_products_heading": "Related products",
-        "related_products_limit": 3,
-        "first_product_badge": "BESTSELLER",
-        "product_promo_pill": "Extra 10% off on prepaid orders",
         "add_to_cart_label": "Add to cart",
         "faq_heading": "Frequently asked questions",
-        "show_related_articles": true,
-        "related_articles_heading": "You may also like",
-        "related_articles_limit": 3,
+        "references_heading": "References",
         "bg_color": "#ffffff",
         "surface_color": "#f6f6f6",
         "title_color": "#232323",
