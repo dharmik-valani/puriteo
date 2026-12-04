@@ -1224,7 +1224,6 @@ body [data-an-root].an-root a {
   /* Mobile Title & Pipe Meta */
   .an-root .an-title {
     font-size: 25px;
-    color: var(--an-accent);
     margin: 10px 0 12px;
   }
 
@@ -1246,7 +1245,6 @@ body [data-an-root].an-root a {
   /* Mobile TOC Left Line Style */
   .an-root .an-toc .an-side-heading {
     font-size: 17.5px;
-    color: var(--an-accent);
     margin-bottom: 10px;
   }
 
@@ -1290,7 +1288,6 @@ body [data-an-root].an-root a {
   .an-root .an-more-heading,
   .an-root .an-related-products .an-side-heading {
     font-size: 21px;
-    color: var(--an-accent);
     margin-bottom: 10px;
   }
 
