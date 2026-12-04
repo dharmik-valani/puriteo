@@ -947,6 +947,7 @@
           "settings": {
             "show_left_image": true,
             "left_image": "shopify://shop_images/strip_banner_left_2.webp",
+            "left_image_mobile": "shopify://shop_images/strip_left_mb.webp",
             "product": "",
             "left_alt": "Product",
             "show_right_image": true,

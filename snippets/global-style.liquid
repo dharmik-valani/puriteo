@@ -1,18 +1,28 @@
 {{ 'base.css' | asset_url | stylesheet_tag }}
 
 {%- if settings.banner_animation == 'effect_fade_up' or settings.animations_hover_elements == '3d-lift' or settings.animations_hover_elements == 'vertical-lift' -%}
-	{{ 'fade-up-animation.css' | asset_url | stylesheet_tag }}
+	<link rel="stylesheet" href="{{ 'fade-up-animation.css' | asset_url }}" media="print" onload="this.media='all'">
+	<noscript>{{ 'fade-up-animation.css' | asset_url | stylesheet_tag }}</noscript>
 {%- endif -%}
 
 {%- if settings.enable_layout_rtl -%}
 	{{ 'layout_rtl.css' | asset_url | stylesheet_tag }}
 {%- endif -%}
 
-{{ 'animated.css' | asset_url | stylesheet_tag }}
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
-{{ 'component-loading-overlay.css' | asset_url | stylesheet_tag }}
-{{ 'component-loading-banner.css' | asset_url | stylesheet_tag }}
-{{ 'component-quick-cart.css' | asset_url | stylesheet_tag }}
+<link rel="stylesheet" href="{{ 'animated.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'animated.css' | asset_url | stylesheet_tag }}</noscript>
+{%- if request.page_type == 'index' -%}
+	<link rel="stylesheet" href="{{ 'component-card.css' | asset_url }}" media="print" onload="this.media='all'">
+	<noscript>{{ 'component-card.css' | asset_url | stylesheet_tag }}</noscript>
+{%- else -%}
+	{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+<link rel="stylesheet" href="{{ 'component-loading-overlay.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'component-loading-overlay.css' | asset_url | stylesheet_tag }}</noscript>
+<link rel="stylesheet" href="{{ 'component-loading-banner.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'component-loading-banner.css' | asset_url | stylesheet_tag }}</noscript>
+<link rel="stylesheet" href="{{ 'component-quick-cart.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'component-quick-cart.css' | asset_url | stylesheet_tag }}</noscript>
 <link rel="stylesheet" href="{{ 'vendor.css' | asset_url }}" media="print" onload="this.media='all'">
 <noscript>{{ 'vendor.css' | asset_url | stylesheet_tag }}</noscript>
 
@@ -32,7 +42,8 @@
 	{{ 'component-card-08.css' | asset_url | stylesheet_tag }}
 {% endif %}
 
-{{ 'component-predictive-search.css' | asset_url | stylesheet_tag }}
+<link rel="stylesheet" href="{{ 'component-predictive-search.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'component-predictive-search.css' | asset_url | stylesheet_tag }}</noscript>
 
 {%- unless request.page_type == 'product' -%}
 	<link rel="stylesheet" href="{{ 'component-product-form.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -44,7 +55,12 @@
 
 {%- comment -%} AS card styles after price.css so Theme Editor tokens win over .price-item/.money {%- endcomment -%}
 {% if settings.product_card_layout == '09' %}
-	{{ 'component-card-09.css' | asset_url | stylesheet_tag }}
+	{%- if request.page_type == 'index' -%}
+		<link rel="stylesheet" href="{{ 'component-card-09.css' | asset_url }}" media="print" onload="this.media='all'">
+		<noscript>{{ 'component-card-09.css' | asset_url | stylesheet_tag }}</noscript>
+	{%- else -%}
+		{{ 'component-card-09.css' | asset_url | stylesheet_tag }}
+	{%- endif -%}
 {% endif %}
 
 <link rel="stylesheet" href="{{ 'component-newsletter.css' | asset_url }}" media="print" onload="this.media='all'">
