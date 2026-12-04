@@ -140,6 +140,7 @@
 
     var usedIds = {};
     var targets = [];
+    var outerShopifySection = root.closest('section[id]');
 
     var contentHeadings = contentEl.querySelectorAll('h2');
     contentHeadings.forEach(function (h2) {
@@ -147,15 +148,13 @@
       var text = (h2.textContent || '').trim();
       if (!text) return;
 
-      var parentSection = h2.closest('section[id]');
-      var targetEl = parentSection || h2;
-      if (!targetEl.id) {
-        targetEl.id = slugify(text, usedIds);
+      if (!h2.id || usedIds[h2.id]) {
+        h2.id = slugify(text, usedIds);
       } else {
-        usedIds[targetEl.id] = true;
+        usedIds[h2.id] = true;
       }
 
-      targets.push({ id: targetEl.id, label: text, el: targetEl });
+      targets.push({ id: h2.id, label: text, el: h2 });
     });
 
     var extraHeadings = root.querySelectorAll('[data-an-toc-heading]');
@@ -163,8 +162,13 @@
       var text = (heading.textContent || '').trim();
       if (!text) return;
       var parentSection = heading.closest('section[id]');
-      var targetEl = parentSection || heading;
-      if (!targetEl.id) {
+      var canUseParentSection =
+        parentSection &&
+        parentSection !== outerShopifySection &&
+        root.contains(parentSection) &&
+        !usedIds[parentSection.id];
+      var targetEl = canUseParentSection ? parentSection : heading;
+      if (!targetEl.id || usedIds[targetEl.id]) {
         targetEl.id = slugify(text, usedIds);
       } else {
         usedIds[targetEl.id] = true;
@@ -178,43 +182,114 @@
     }
 
     tocList.innerHTML = '';
-    var linkMap = {};
+    var links = [];
+    var clickLockUntil = 0;
+
+    function setActiveLink(activeId) {
+      links.forEach(function (link) {
+        var isMatch = link.getAttribute('href') === '#' + activeId;
+        link.classList.toggle('is-active', isMatch);
+        if (isMatch) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function getStickyOffset() {
+      var raw = getComputedStyle(root).getPropertyValue('--an-sticky-top');
+      var parsed = parseInt(raw, 10);
+      return isNaN(parsed) ? 90 : parsed;
+    }
 
     targets.forEach(function (item, idx) {
       var li = document.createElement('li');
       var a = document.createElement('a');
       a.href = '#' + item.id;
       a.textContent = item.label;
-      if (idx === 0) a.classList.add('is-active');
+      if (idx === 0) {
+        a.classList.add('is-active');
+        a.setAttribute('aria-current', 'location');
+      }
+
+      a.addEventListener('click', function (event) {
+        if (!item.el) return;
+        event.preventDefault();
+        setActiveLink(item.id);
+        clickLockUntil = Date.now() + 750;
+
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#' + item.id);
+        }
+
+        var stickyOffset = getStickyOffset();
+        var targetTop = item.el.getBoundingClientRect().top + window.pageYOffset - stickyOffset;
+        var prefersReduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        window.scrollTo({
+          top: Math.max(0, targetTop),
+          behavior: prefersReduced ? 'auto' : 'smooth'
+        });
+      });
+
       li.appendChild(a);
       tocList.appendChild(li);
-      linkMap[item.id] = a;
+      links.push(a);
     });
 
     tocNav.removeAttribute('hidden');
 
-    if ('IntersectionObserver' in window) {
-      var links = Object.keys(linkMap).map(function (key) {
-        return linkMap[key];
-      });
-
-      var io = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            var activeId = entry.target.id;
-            links.forEach(function (link) {
-              link.classList.toggle('is-active', link.getAttribute('href') === '#' + activeId);
-            });
-          });
-        },
-        { rootMargin: '0px 0px -70% 0px' }
-      );
-
-      targets.forEach(function (item) {
-        io.observe(item.el);
-      });
+    if (root._anTocCleanup) {
+      root._anTocCleanup();
     }
+
+    var rafId = 0;
+    function updateActiveOnScroll() {
+      rafId = 0;
+      if (!root.isConnected) {
+        if (root._anTocCleanup) root._anTocCleanup();
+        return;
+      }
+      if (Date.now() < clickLockUntil) return;
+
+      var docEl = document.documentElement;
+      var scrollBottom = window.innerHeight + window.pageYOffset;
+      if (docEl.scrollHeight > window.innerHeight && scrollBottom >= docEl.scrollHeight - 4) {
+        setActiveLink(targets[targets.length - 1].id);
+        return;
+      }
+
+      var threshold = getStickyOffset() + 32;
+      var activeTarget = targets[0];
+      for (var i = 0; i < targets.length; i += 1) {
+        var rect = targets[i].el.getBoundingClientRect();
+        if (rect.top <= threshold) {
+          activeTarget = targets[i];
+        } else {
+          break;
+        }
+      }
+      setActiveLink(activeTarget.id);
+    }
+
+    function onScroll() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActiveOnScroll);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    root._anTocCleanup = function () {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
   }
 
   function handleAddToCart(root) {
