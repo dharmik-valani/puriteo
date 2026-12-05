@@ -137,7 +137,7 @@ body [data-an-root].an-root a {
   grid-column: 2;
   grid-row: 3;
   min-width: 0;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .an-root .an-layout.an-layout--no-aside {
@@ -511,8 +511,13 @@ body [data-an-root].an-root a {
 }
 
 .an-root .an-richtext> :last-child,
-.an-root .an-richtext>section:last-child> :last-child {
+.an-root .an-richtext>section:last-child> :last-child,
+.an-root .an-richtext>div:last-child> :last-child {
   margin-bottom: 0;
+}
+
+.an-root .an-richtext p:empty {
+  display: none;
 }
 
 .an-root .an-richtext p:not(.an-feat-sub):not(.an-feat-price) {
@@ -1195,13 +1200,13 @@ body [data-an-root].an-root a {
   .an-root .an-related-products {
     order: 4;
     width: 100%;
-    margin-top: 18px;
+    margin-top: 14px;
   }
 
   .an-root .an-more {
     order: 5;
     width: 100%;
-    margin-top: 18px;
+    margin-top: 14px;
   }
 
   /* Mobile Breadcrumb */

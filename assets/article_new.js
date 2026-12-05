@@ -319,15 +319,21 @@
   }
 
   function handleAddToCart(root) {
+    if (root.dataset.anCartBound === 'true') return;
+    root.dataset.anCartBound = 'true';
+
     root.addEventListener('click', function (event) {
       var btn = event.target.closest('[data-an-add-to-cart]');
-      if (!btn || btn.disabled) return;
+      if (!btn || btn.disabled || btn.classList.contains('is-loading')) return;
 
       var variantId = btn.getAttribute('data-variant-id');
       if (!variantId) return;
 
       event.preventDefault();
-      var originalText = btn.textContent;
+      if (!btn.dataset.anOriginalText) {
+        btn.dataset.anOriginalText = btn.textContent;
+      }
+      var originalText = btn.dataset.anOriginalText;
       var addedLabel = btn.getAttribute('data-added-text') || 'Added!';
       var productUrl = btn.getAttribute('data-product-url');
 
@@ -372,7 +378,10 @@
                 window.sharedFunctions &&
                 typeof window.sharedFunctions.updateSidebarCart === 'function'
               ) {
-                if (document.getElementById('halo-cart-sidebar')) {
+                if (
+                  document.getElementById('halo-cart-sidebar') &&
+                  (!window.quick_cart || window.quick_cart.show)
+                ) {
                   document.body.classList.add('cart-sidebar-show');
                 }
                 window.sharedFunctions.updateSidebarCart(cart);
@@ -380,9 +389,13 @@
             })
             .catch(function () {});
 
+          if (btn._anResetTimer) {
+            window.clearTimeout(btn._anResetTimer);
+          }
           btn.textContent = addedLabel;
-          setTimeout(function () {
+          btn._anResetTimer = window.setTimeout(function () {
             btn.textContent = originalText;
+            btn._anResetTimer = 0;
           }, 1800);
         })
         .catch(function () {

@@ -77,7 +77,7 @@
   assign an_faq_blocks = section.blocks | where: 'type', 'faq_item'
   assign an_ref_blocks = section.blocks | where: 'type', 'reference_item'
 
-  assign an_related_handles = ''
+  assign an_related_handles = '||'
   assign an_related_count = 0
 
   if an_rel_art_block != blank
@@ -107,9 +107,9 @@
     if an_related_count < an_related_limit
       for candidate in blog.articles
         if candidate.id != article.id
-          assign check_token = candidate.handle | append: '||'
+          assign check_token = '||' | append: candidate.handle | append: '||'
           unless an_related_handles contains check_token
-            assign an_related_handles = an_related_handles | append: check_token
+            assign an_related_handles = an_related_handles | append: candidate.handle | append: '||'
             assign an_related_count = an_related_count | plus: 1
             if an_related_count >= an_related_limit
               break
@@ -541,26 +541,34 @@
 </script>
 
 {%- if an_faq_blocks.size > 0 -%}
+  {%- capture an_faq_json_items -%}
+    {%- assign an_faq_rendered = false -%}
+    {%- for block in an_faq_blocks -%}
+      {%- if block.settings.question != blank -%}
+        {%- if an_faq_rendered -%},{%- endif -%}
+        {
+          "@type": "Question",
+          "name": {{ block.settings.question | json }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ block.settings.answer | strip_html | json }}
+          }
+        }
+        {%- assign an_faq_rendered = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if an_faq_rendered -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {%- for block in an_faq_blocks -%}
-      {%- if block.settings.question != blank -%}
-      {
-        "@type": "Question",
-        "name": {{ block.settings.question | json }},
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": {{ block.settings.answer | strip_html | json }}
-        }
-      }{% unless forloop.last %},{% endunless %}
-      {%- endif -%}
-    {%- endfor -%}
+    {{ an_faq_json_items }}
   ]
 }
 </script>
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}
