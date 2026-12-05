@@ -48,7 +48,10 @@
         "related_articles"
       ],
       "settings": {
-        "container_width": 1120,
+        "full_width": true,
+        "container_width": 1400,
+        "padding_side_desktop": 80,
+        "padding_side_mobile": 16,
         "padding_top": 24,
         "padding_bottom": 48,
         "show_breadcrumb": true,

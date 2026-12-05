@@ -136,7 +136,9 @@
     --an-note-border: {{ section.settings.note_border_color }};
     --an-badge-bg: {{ section.settings.badge_bg_color }};
     --an-badge-text: #3a2000;
-    --an-max-width: {{ section.settings.container_width }}px;
+    --an-max-width: {% if section.settings.full_width %}100%{% else %}{{ section.settings.container_width | default: 1400 }}px{% endif %};
+    --an-pad-x-desktop: {{ section.settings.padding_side_desktop | default: 80 }}px;
+    --an-pad-x-mobile: {{ section.settings.padding_side_mobile | default: 16 }}px;
     --an-sticky-top: {{ section.settings.sticky_top_offset | default: 90 }}px;
     padding-top: {{ section.settings.padding_top }}px;
     padding-bottom: {{ section.settings.padding_bottom }}px;
@@ -307,7 +309,7 @@
                 {{ article.image | image_url: width: 900 }} 900w,
                 {{ article.image | image_url: width: 1200 }} 1200w
               "
-              sizes="(max-width: 900px) 100vw, 790px"
+              sizes="(max-width: 900px) 100vw, 1000px"
               width="{{ article.image.width | default: 1200 }}"
               height="{{ article.image.height | default: 675 }}"
               fetchpriority="high"
@@ -584,13 +586,37 @@
       "content": "Layout & Header"
     },
     {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width container (100% width with side padding)",
+      "default": true
+    },
+    {
       "type": "range",
       "id": "container_width",
-      "label": "Max container width (px)",
+      "label": "Max container width when Full width is off (px)",
       "min": 960,
-      "max": 1400,
-      "step": 20,
-      "default": 1120
+      "max": 1920,
+      "step": 10,
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "padding_side_desktop",
+      "label": "Left/right padding - Desktop (px)",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_side_mobile",
+      "label": "Left/right padding - Mobile (px)",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "default": 16
     },
     {
       "type": "range",

@@ -22,7 +22,9 @@
   --an-radius-sm: 8px;
   --an-radius-md: 12px;
   --an-radius-lg: 16px;
-  --an-max-width: 1120px;
+  --an-max-width: 100%;
+  --an-pad-x-desktop: 80px;
+  --an-pad-x-mobile: 16px;
   --an-sticky-top: 90px;
   --an-font-body: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --an-font-heading: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -40,7 +42,7 @@
   text-transform: none;
   text-align: left;
   box-sizing: border-box;
-  padding: 24px 16px 48px;
+  padding: 24px 0 48px;
 }
 
 .an-root *,
@@ -104,6 +106,15 @@ body [data-an-root].an-root a {
   max-width: var(--an-max-width);
   margin: 0 auto;
   width: 100%;
+  padding-left: var(--an-pad-x-desktop);
+  padding-right: var(--an-pad-x-desktop);
+}
+
+@media (max-width: 1024px) {
+  .an-root .an-container {
+    padding-left: var(--an-pad-x-mobile);
+    padding-right: var(--an-pad-x-mobile);
+  }
 }
 
 .an-root .an-layout {
@@ -436,7 +447,7 @@ body [data-an-root].an-root a {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   padding: 0;
   margin: 0;
 }
@@ -446,9 +457,10 @@ body [data-an-root].an-root a {
 }
 
 .an-root .an-crumb li+li::before {
-  content: "/";
-  margin-right: 5px;
+  content: "\203A";
+  margin-right: 6px;
   color: var(--an-muted);
+  font-weight: 400;
 }
 
 .an-root .an-crumb a {
@@ -1164,7 +1176,7 @@ body [data-an-root].an-root a {
   .an-root {
     font-size: 15.5px;
     line-height: 1.7;
-    padding: 12px 16px 40px;
+    padding: 12px 0 40px;
   }
 
   .an-root .an-layout {
