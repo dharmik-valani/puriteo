@@ -34,13 +34,15 @@
     {%- endif -%}
 
     <div class="an-feat-info">
-      {%- if label_text != blank -%}
-        <span class="an-feat-label">{{ label_text | escape }}</span>
-      {%- endif -%}
-      <a class="an-feat-name" href="{{ product.url }}">{{ product.title | escape }}</a>
-      {%- if resolved_sub != blank -%}
-        <p class="an-feat-sub">{{ resolved_sub | escape }}</p>
-      {%- endif -%}
+      <div class="an-feat-meta">
+        {%- if label_text != blank -%}
+          <span class="an-feat-label">{{ label_text | escape }}</span>
+        {%- endif -%}
+        <a class="an-feat-name" href="{{ product.url }}">{{ product.title | escape }}</a>
+        {%- if resolved_sub != blank -%}
+          <p class="an-feat-sub">{{ resolved_sub | escape }}</p>
+        {%- endif -%}
+      </div>
       <p class="an-feat-price">
         <b>{{ price | money }}</b>
         {%- if compare_at > price -%}

@@ -142,19 +142,32 @@
     var targets = [];
     var outerShopifySection = root.closest('section[id]');
 
-    var contentHeadings = contentEl.querySelectorAll('h2');
-    contentHeadings.forEach(function (h2) {
-      if (h2.closest('.an-refs') || h2.dataset.anTocIgnore === 'true') return;
-      var text = (h2.textContent || '').trim();
+    var rawLevels = tocNav.getAttribute('data-an-toc-levels') || 'h2';
+    var tocSelector = rawLevels === 'h2,h3' ? 'h2, h3' : 'h2';
+    var contentHeadings = contentEl.querySelectorAll(tocSelector);
+    contentHeadings.forEach(function (heading) {
+      if (
+        heading.closest('.an-refs') ||
+        heading.closest('details') ||
+        heading.dataset.anTocIgnore === 'true'
+      ) {
+        return;
+      }
+      var text = (heading.textContent || '').trim();
       if (!text) return;
 
-      if (!h2.id || usedIds[h2.id]) {
-        h2.id = slugify(text, usedIds);
+      if (!heading.id || usedIds[heading.id]) {
+        heading.id = slugify(text, usedIds);
       } else {
-        usedIds[h2.id] = true;
+        usedIds[heading.id] = true;
       }
 
-      targets.push({ id: h2.id, label: text, el: h2 });
+      targets.push({
+        id: heading.id,
+        label: text,
+        el: heading,
+        isSub: heading.tagName === 'H3'
+      });
     });
 
     var extraHeadings = root.querySelectorAll('[data-an-toc-heading]');
@@ -178,6 +191,12 @@
 
     if (!targets.length) {
       tocNav.setAttribute('hidden', '');
+      var layoutEl = root.querySelector('.an-layout');
+      var asideEl = root.querySelector('.an-aside');
+      if (layoutEl && asideEl && !asideEl.querySelector('.an-related-products')) {
+        asideEl.setAttribute('hidden', '');
+        layoutEl.classList.add('an-layout--no-aside');
+      }
       return;
     }
 
@@ -205,6 +224,9 @@
 
     targets.forEach(function (item, idx) {
       var li = document.createElement('li');
+      if (item.isSub) {
+        li.className = 'an-toc-item--sub';
+      }
       var a = document.createElement('a');
       a.href = '#' + item.id;
       a.textContent = item.label;
@@ -240,6 +262,10 @@
     });
 
     tocNav.removeAttribute('hidden');
+    var layoutEl = root.querySelector('.an-layout');
+    var asideEl = root.querySelector('.an-aside');
+    if (asideEl) asideEl.removeAttribute('hidden');
+    if (layoutEl) layoutEl.classList.remove('an-layout--no-aside');
 
     if (root._anTocCleanup) {
       root._anTocCleanup();
@@ -293,15 +319,21 @@
   }
 
   function handleAddToCart(root) {
+    if (root.dataset.anCartBound === 'true') return;
+    root.dataset.anCartBound = 'true';
+
     root.addEventListener('click', function (event) {
       var btn = event.target.closest('[data-an-add-to-cart]');
-      if (!btn || btn.disabled) return;
+      if (!btn || btn.disabled || btn.classList.contains('is-loading')) return;
 
       var variantId = btn.getAttribute('data-variant-id');
       if (!variantId) return;
 
       event.preventDefault();
-      var originalText = btn.textContent;
+      if (!btn.dataset.anOriginalText) {
+        btn.dataset.anOriginalText = btn.textContent;
+      }
+      var originalText = btn.dataset.anOriginalText;
       var addedLabel = btn.getAttribute('data-added-text') || 'Added!';
       var productUrl = btn.getAttribute('data-product-url');
 
@@ -333,9 +365,37 @@
             })
           );
 
+          fetch(rootPath + 'cart.js', { headers: { Accept: 'application/json' } })
+            .then(function (cartRes) {
+              return cartRes.ok ? cartRes.json() : null;
+            })
+            .then(function (cart) {
+              if (!cart) return;
+              document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+                el.textContent = cart.item_count;
+              });
+              if (
+                window.sharedFunctions &&
+                typeof window.sharedFunctions.updateSidebarCart === 'function'
+              ) {
+                if (
+                  document.getElementById('halo-cart-sidebar') &&
+                  (!window.quick_cart || window.quick_cart.show)
+                ) {
+                  document.body.classList.add('cart-sidebar-show');
+                }
+                window.sharedFunctions.updateSidebarCart(cart);
+              }
+            })
+            .catch(function () {});
+
+          if (btn._anResetTimer) {
+            window.clearTimeout(btn._anResetTimer);
+          }
           btn.textContent = addedLabel;
-          setTimeout(function () {
+          btn._anResetTimer = window.setTimeout(function () {
             btn.textContent = originalText;
+            btn._anResetTimer = 0;
           }, 1800);
         })
         .catch(function () {
@@ -350,6 +410,306 @@
     });
   }
 
+  function initStickyAside(root) {
+    var aside = root.querySelector('.an-aside');
+    if (!aside) return;
+
+    if (root._anAsideCleanup) {
+      root._anAsideCleanup();
+    }
+
+    function getStickyTop() {
+      var raw = getComputedStyle(root).getPropertyValue('--an-sticky-top');
+      var parsed = parseInt(raw, 10);
+      return isNaN(parsed) ? 90 : parsed;
+    }
+
+    var lastScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var currentTop = getStickyTop();
+    var rafId = 0;
+
+    function update() {
+      rafId = 0;
+      if (!root.isConnected) {
+        if (root._anAsideCleanup) root._anAsideCleanup();
+        return;
+      }
+
+      if (window.innerWidth <= 900) {
+        aside.style.top = '';
+        lastScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        return;
+      }
+
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var deltaY = scrollY - lastScrollY;
+      lastScrollY = scrollY;
+
+      var maxTop = getStickyTop();
+      var asideHeight = aside.offsetHeight;
+      var viewportHeight = window.innerHeight;
+      var bottomGap = 20;
+
+      if (asideHeight + maxTop + bottomGap <= viewportHeight) {
+        currentTop = maxTop;
+        aside.style.top = currentTop + 'px';
+        return;
+      }
+
+      var minTop = viewportHeight - asideHeight - bottomGap;
+      var rect = aside.getBoundingClientRect();
+
+      if (rect.top > maxTop + 1 && deltaY >= 0) {
+        currentTop = maxTop;
+      } else {
+        currentTop = currentTop - deltaY;
+        if (currentTop > maxTop) currentTop = maxTop;
+        if (currentTop < minTop) currentTop = minTop;
+      }
+
+      aside.style.top = currentTop + 'px';
+    }
+
+    function onScroll() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+
+    root._anAsideCleanup = function () {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+  }
+
+  function initCarousels(root) {
+    var carousels = root.querySelectorAll('[data-an-carousel]');
+    if (!carousels.length) return;
+
+    if (root._anCarouselsCleanup) {
+      root._anCarouselsCleanup();
+    }
+
+    var cleanups = [];
+
+    carousels.forEach(function (carousel) {
+      var track = carousel.querySelector('[data-an-track]');
+      var prevBtn = carousel.querySelector('[data-an-prev]');
+      var nextBtn = carousel.querySelector('[data-an-next]');
+      var dotsWrap = carousel.querySelector('[data-an-dots]');
+      if (!track) return;
+
+      var slides = Array.prototype.slice.call(track.querySelectorAll('[data-an-slide]'));
+      if (!slides.length) return;
+
+      var rafId = 0;
+      var resizeTimer = 0;
+      var currentTotalPages = 0;
+
+      function getMaxScroll() {
+        return Math.max(0, track.scrollWidth - track.clientWidth);
+      }
+
+      function getColumns() {
+        if (!slides[0] || !slides[0].offsetWidth) return 1;
+        return Math.max(1, Math.round(track.clientWidth / slides[0].offsetWidth));
+      }
+
+      function getPageCount() {
+        return Math.max(1, Math.ceil(slides.length / getColumns()));
+      }
+
+      function getNearestSlideIndex() {
+        var left = track.scrollLeft + track.offsetLeft;
+        var best = 0;
+        var bestDist = Infinity;
+        for (var i = 0; i < slides.length; i += 1) {
+          var dist = Math.abs(slides[i].offsetLeft - left);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = i;
+          }
+        }
+        return best;
+      }
+
+      function getCurrentPage() {
+        var maxScroll = getMaxScroll();
+        var maxPage = getPageCount() - 1;
+        if (maxScroll <= 2) return 0;
+        if (track.scrollLeft >= maxScroll - 3) return maxPage;
+        var page = Math.floor(getNearestSlideIndex() / getColumns());
+        return Math.min(maxPage, Math.max(0, page));
+      }
+
+      function scrollToPage(pageIndex) {
+        var maxPage = getPageCount() - 1;
+        var clampedPage = Math.max(0, Math.min(maxPage, pageIndex));
+        var targetIndex = Math.min(slides.length - 1, clampedPage * getColumns());
+        var targetSlide = slides[targetIndex];
+        if (!targetSlide) return;
+
+        var maxScroll = getMaxScroll();
+        var slideLeft = Math.max(0, targetSlide.offsetLeft - track.offsetLeft);
+        var targetLeft =
+          clampedPage >= maxPage ? maxScroll : Math.min(maxScroll, slideLeft);
+        var prefersReduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        track.scrollTo({
+          left: targetLeft,
+          behavior: prefersReduced ? 'auto' : 'smooth'
+        });
+      }
+
+      function hasHorizontalOverflow() {
+        var isVertical = getComputedStyle(track).flexDirection === 'column';
+        return !isVertical && getMaxScroll() > 4 && getPageCount() > 1;
+      }
+
+      function buildDots() {
+        if (!dotsWrap) return;
+        var pageCount = getPageCount();
+        var hasOverflow = hasHorizontalOverflow();
+        if (!hasOverflow) {
+          dotsWrap.innerHTML = '';
+          dotsWrap.hidden = true;
+          currentTotalPages = 0;
+          return;
+        }
+
+        if (currentTotalPages === pageCount) return;
+        currentTotalPages = pageCount;
+        dotsWrap.innerHTML = '';
+
+        for (var i = 0; i < pageCount; i += 1) {
+          (function (idx) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'an-carousel__dot';
+            dot.setAttribute('role', 'tab');
+            dot.setAttribute('aria-label', 'Slide ' + (idx + 1));
+            dot.addEventListener('click', function () {
+              scrollToPage(idx);
+            });
+            dotsWrap.appendChild(dot);
+          })(i);
+        }
+        dotsWrap.hidden = false;
+      }
+
+      function updateUI() {
+        rafId = 0;
+        if (!root.isConnected) {
+          if (root._anCarouselsCleanup) root._anCarouselsCleanup();
+          return;
+        }
+
+        var maxScroll = getMaxScroll();
+        var hasOverflow = hasHorizontalOverflow();
+
+        if (prevBtn) prevBtn.hidden = !hasOverflow;
+        if (nextBtn) nextBtn.hidden = !hasOverflow;
+        if (dotsWrap) {
+          buildDots();
+          dotsWrap.hidden = !hasOverflow;
+        }
+
+        if (!hasOverflow) return;
+
+        var atStart = track.scrollLeft <= 2;
+        var atEnd = track.scrollLeft >= maxScroll - 2;
+
+        if (prevBtn) {
+          prevBtn.disabled = atStart;
+          prevBtn.setAttribute('aria-disabled', atStart ? 'true' : 'false');
+          prevBtn.classList.toggle('is-disabled', atStart);
+        }
+
+        if (nextBtn) {
+          nextBtn.disabled = atEnd;
+          nextBtn.setAttribute('aria-disabled', atEnd ? 'true' : 'false');
+          nextBtn.classList.toggle('is-disabled', atEnd);
+        }
+
+        if (dotsWrap) {
+          var activePage = getCurrentPage();
+          var dots = dotsWrap.querySelectorAll('.an-carousel__dot');
+          dots.forEach(function (dot, idx) {
+            var isActive = idx === activePage;
+            dot.classList.toggle('is-active', isActive);
+            dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          });
+        }
+      }
+
+      function onPrev(event) {
+        event.preventDefault();
+        scrollToPage(getCurrentPage() - 1);
+      }
+
+      function onNext(event) {
+        event.preventDefault();
+        scrollToPage(getCurrentPage() + 1);
+      }
+
+      function onScroll() {
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(updateUI);
+      }
+
+      function onResize() {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(function () {
+          currentTotalPages = 0;
+          updateUI();
+        }, 80);
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', onPrev);
+      if (nextBtn) nextBtn.addEventListener('click', onNext);
+      track.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      window.addEventListener('load', onResize);
+
+      var ro = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        ro = new ResizeObserver(onResize);
+        ro.observe(track);
+        if (slides[0]) ro.observe(slides[0]);
+      }
+
+      window.requestAnimationFrame(updateUI);
+
+      cleanups.push(function () {
+        if (prevBtn) prevBtn.removeEventListener('click', onPrev);
+        if (nextBtn) nextBtn.removeEventListener('click', onNext);
+        track.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('load', onResize);
+        if (ro) ro.disconnect();
+        window.clearTimeout(resizeTimer);
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      });
+    });
+
+    root._anCarouselsCleanup = function () {
+      cleanups.forEach(function (fn) {
+        fn();
+      });
+    };
+  }
+
   function initRoot(root) {
     if (!root || root.dataset.anInitialized === 'true') return;
     root.dataset.anInitialized = 'true';
@@ -358,6 +718,8 @@
     transformFaqAccordions(contentEl);
     wrapTables(contentEl);
     buildTableOfContents(root);
+    initStickyAside(root);
+    initCarousels(root);
     handleAddToCart(root);
   }
 

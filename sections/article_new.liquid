@@ -10,60 +10,114 @@
     assign an_read_min = 1
   endif
 
+  assign an_toc_block = section.blocks | where: 'type', 'table_of_contents' | first
+  assign an_rel_prod_block = section.blocks | where: 'type', 'related_products' | first
+  assign an_rel_art_block = section.blocks | where: 'type', 'related_articles' | first
+
   assign an_featured_product = article.metafields.custom.featured_product.value
   if an_featured_product == blank
     assign an_featured_product = section.settings.featured_product
   endif
 
-  assign an_meta_products = article.metafields.custom.related_products.value
   assign an_has_related_products = false
-  if an_meta_products != blank
-    assign an_has_related_products = true
-  elsif section.settings.related_products != blank
-    assign an_has_related_products = true
-  elsif section.settings.related_collection != blank and section.settings.related_collection.products_count > 0
-    assign an_has_related_products = true
+  assign an_extracted_handles = ''
+  assign an_extracted_count = 0
+  assign an_lookup_budget = 0
+
+  if an_rel_prod_block != blank
+    assign an_related_products_limit = an_rel_prod_block.settings.related_products_limit | default: 3
+    assign an_meta_products = article.metafields.custom.related_products.value
+
+    if an_meta_products == blank and an_rel_prod_block.settings.auto_detect_links and article.content contains '/products/'
+      assign an_seen_handles = '||'
+      assign an_link_parts = article.content | split: '/products/'
+
+      for part in an_link_parts
+        if forloop.first
+          continue
+        endif
+        if an_extracted_count >= an_related_products_limit or an_lookup_budget >= 15
+          break
+        endif
+
+        assign raw_handle = part | split: '"' | first | split: "'" | first | split: '?' | first | split: '#' | first | split: '/' | first | split: '<' | first | split: ' ' | first | split: '&' | first | downcase | strip
+        if raw_handle != blank
+          assign handle_token = '||' | append: raw_handle | append: '||'
+          unless an_seen_handles contains handle_token
+            assign an_seen_handles = an_seen_handles | append: raw_handle | append: '||'
+            assign an_lookup_budget = an_lookup_budget | plus: 1
+            assign candidate_product = all_products[raw_handle]
+            if candidate_product != blank
+              assign an_extracted_handles = an_extracted_handles | append: raw_handle | append: '||'
+              assign an_extracted_count = an_extracted_count | plus: 1
+            endif
+          endunless
+        endif
+      endfor
+    endif
+
+    if an_meta_products != blank
+      assign an_has_related_products = true
+    elsif an_extracted_count > 0
+      assign an_has_related_products = true
+    elsif an_rel_prod_block.settings.related_products != blank
+      assign an_has_related_products = true
+    elsif an_rel_prod_block.settings.related_collection != blank and an_rel_prod_block.settings.related_collection.products_count > 0
+      assign an_has_related_products = true
+    endif
+  endif
+
+  assign an_has_aside = false
+  if an_toc_block != blank
+    assign an_has_aside = true
+  elsif an_rel_prod_block != blank and an_has_related_products
+    assign an_has_aside = true
   endif
 
   assign an_faq_blocks = section.blocks | where: 'type', 'faq_item'
   assign an_ref_blocks = section.blocks | where: 'type', 'reference_item'
 
-  assign an_related_limit = section.settings.related_articles_limit | default: 3
-  assign an_related_handles = ''
+  assign an_related_handles = '||'
   assign an_related_count = 0
 
-  for candidate in blog.articles
-    if candidate.id != article.id and article.tags.size > 0
-      assign shares_tag = false
-      for tag in article.tags
-        if candidate.tags contains tag
-          assign shares_tag = true
-          break
+  if an_rel_art_block != blank
+    assign an_related_limit = an_rel_art_block.settings.related_articles_limit | default: 3
+
+    if an_rel_art_block.settings.match_by_tags
+      for candidate in blog.articles
+        if candidate.id != article.id and article.tags.size > 0
+          assign shares_tag = false
+          for tag in article.tags
+            if candidate.tags contains tag
+              assign shares_tag = true
+              break
+            endif
+          endfor
+          if shares_tag
+            assign an_related_handles = an_related_handles | append: candidate.handle | append: '||'
+            assign an_related_count = an_related_count | plus: 1
+            if an_related_count >= an_related_limit
+              break
+            endif
+          endif
         endif
       endfor
-      if shares_tag
-        assign an_related_handles = an_related_handles | append: candidate.handle | append: '||'
-        assign an_related_count = an_related_count | plus: 1
-        if an_related_count >= an_related_limit
-          break
-        endif
-      endif
     endif
-  endfor
 
-  if an_related_count < an_related_limit
-    for candidate in blog.articles
-      if candidate.id != article.id
-        assign check_token = candidate.handle | append: '||'
-        unless an_related_handles contains check_token
-          assign an_related_handles = an_related_handles | append: check_token
-          assign an_related_count = an_related_count | plus: 1
-          if an_related_count >= an_related_limit
-            break
-          endif
-        endunless
-      endif
-    endfor
+    if an_related_count < an_related_limit
+      for candidate in blog.articles
+        if candidate.id != article.id
+          assign check_token = '||' | append: candidate.handle | append: '||'
+          unless an_related_handles contains check_token
+            assign an_related_handles = an_related_handles | append: candidate.handle | append: '||'
+            assign an_related_count = an_related_count | plus: 1
+            if an_related_count >= an_related_limit
+              break
+            endif
+          endunless
+        endif
+      endfor
+    endif
   endif
 -%}
 
@@ -82,8 +136,10 @@
     --an-note-border: {{ section.settings.note_border_color }};
     --an-badge-bg: {{ section.settings.badge_bg_color }};
     --an-badge-text: #3a2000;
-    --an-max-width: {{ section.settings.container_width }}px;
-    --an-sticky-top: 90px;
+    --an-max-width: {% if section.settings.full_width %}100%{% else %}{{ section.settings.container_width | default: 1400 }}px{% endif %};
+    --an-pad-x-desktop: {{ section.settings.padding_side_desktop | default: 80 }}px;
+    --an-pad-x-mobile: {{ section.settings.padding_side_mobile | default: 16 }}px;
+    --an-sticky-top: {{ section.settings.sticky_top_offset | default: 90 }}px;
     padding-top: {{ section.settings.padding_top }}px;
     padding-bottom: {{ section.settings.padding_bottom }}px;
   }
@@ -91,66 +147,124 @@
 
 <div id="ArticleNew-{{ section.id }}" class="an-root" data-an-root>
   <div class="an-container">
-    <div class="an-layout">
+    <div class="an-layout{% unless an_has_aside %} an-layout--no-aside{% endunless %}">
 
       {%- comment -%} LEFT COLUMN ON DESKTOP / REORDERED ON MOBILE {%- endcomment -%}
-      <aside class="an-aside" aria-label="{{ 'blogs.article.blog' | t }}">
-        {%- if section.settings.show_toc -%}
-          <nav class="an-toc" aria-labelledby="an-toc-h-{{ section.id }}" data-an-toc hidden>
-            <span class="an-side-heading" id="an-toc-h-{{ section.id }}">
-              {{ section.settings.toc_heading | escape }}
-            </span>
-            <ol class="an-toc-list" data-an-toc-list></ol>
-          </nav>
-        {%- endif -%}
+      {%- if an_has_aside -%}
+        <aside class="an-aside" aria-label="{{ 'blogs.article.blog' | t }}">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'table_of_contents' -%}
+                <nav
+                  class="an-toc"
+                  aria-labelledby="an-toc-h-{{ section.id }}"
+                  data-an-toc
+                  data-an-toc-levels="{{ block.settings.toc_levels | default: 'h2' }}"
+                  hidden
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if block.settings.toc_heading != blank -%}
+                    <span class="an-side-heading" id="an-toc-h-{{ section.id }}">
+                      {{ block.settings.toc_heading | escape }}
+                    </span>
+                  {%- endif -%}
+                  <ol class="an-toc-list" data-an-toc-list></ol>
+                </nav>
 
-        {%- if section.settings.show_related_products and an_has_related_products -%}
-          <section class="an-related-products" aria-labelledby="an-rel-prod-h-{{ section.id }}">
-            <span class="an-side-heading" id="an-rel-prod-h-{{ section.id }}">
-              {{ section.settings.related_products_heading | escape }}
-            </span>
-            <ul class="an-product-list">
-              {%- if an_meta_products != blank -%}
-                {%- for prod in an_meta_products limit: section.settings.related_products_limit -%}
-                  {%- render 'article_new-product-card',
-                    product: prod,
-                    is_first: forloop.first,
-                    first_badge_text: section.settings.first_product_badge,
-                    promo_pill_text: section.settings.product_promo_pill,
-                    add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: 'Added!',
-                    sold_out_label: 'Sold out'
-                  -%}
-                {%- endfor -%}
-              {%- elsif section.settings.related_products != blank -%}
-                {%- for prod in section.settings.related_products limit: section.settings.related_products_limit -%}
-                  {%- render 'article_new-product-card',
-                    product: prod,
-                    is_first: forloop.first,
-                    first_badge_text: section.settings.first_product_badge,
-                    promo_pill_text: section.settings.product_promo_pill,
-                    add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: 'Added!',
-                    sold_out_label: 'Sold out'
-                  -%}
-                {%- endfor -%}
-              {%- elsif section.settings.related_collection != blank -%}
-                {%- for prod in section.settings.related_collection.products limit: section.settings.related_products_limit -%}
-                  {%- render 'article_new-product-card',
-                    product: prod,
-                    is_first: forloop.first,
-                    first_badge_text: section.settings.first_product_badge,
-                    promo_pill_text: section.settings.product_promo_pill,
-                    add_to_cart_label: section.settings.add_to_cart_label,
-                    added_to_cart_label: 'Added!',
-                    sold_out_label: 'Sold out'
-                  -%}
-                {%- endfor -%}
-              {%- endif -%}
-            </ul>
-          </section>
-        {%- endif -%}
-      </aside>
+              {%- when 'related_products' -%}
+                {%- if an_has_related_products -%}
+                  <section class="an-related-products" aria-labelledby="an-rel-prod-h-{{ section.id }}" {{ block.shopify_attributes }}>
+                    {%- if block.settings.related_products_heading != blank -%}
+                      <span class="an-side-heading" id="an-rel-prod-h-{{ section.id }}">
+                        {{ block.settings.related_products_heading | escape }}
+                      </span>
+                    {%- endif -%}
+                    <div class="an-carousel an-carousel--products" data-an-carousel="products">
+                      <div class="an-carousel__viewport">
+                        <ul class="an-product-list" data-an-track>
+                          {%- if an_meta_products != blank -%}
+                            {%- for prod in an_meta_products limit: an_related_products_limit -%}
+                              <li class="an-product-item product" data-an-slide>
+                                {%- render 'product-grid-layout',
+                                  product_card_product: prod,
+                                  media_size: settings.product_block_image_ratio,
+                                  portrait_aspect_ratio: settings.portrait_height,
+                                  serial: forloop.index,
+                                  sectionId: section.id,
+                                  loading: true
+                                -%}
+                              </li>
+                            {%- endfor -%}
+                          {%- elsif an_extracted_count > 0 -%}
+                            {%- assign an_extracted_array = an_extracted_handles | split: '||' -%}
+                            {%- for handle_item in an_extracted_array -%}
+                              {%- if handle_item != blank -%}
+                                {%- assign prod = all_products[handle_item] -%}
+                                {%- if prod != blank -%}
+                                  <li class="an-product-item product" data-an-slide>
+                                    {%- render 'product-grid-layout',
+                                      product_card_product: prod,
+                                      media_size: settings.product_block_image_ratio,
+                                      portrait_aspect_ratio: settings.portrait_height,
+                                      serial: forloop.index,
+                                      sectionId: section.id,
+                                      loading: true
+                                    -%}
+                                  </li>
+                                {%- endif -%}
+                              {%- endif -%}
+                            {%- endfor -%}
+                          {%- elsif block.settings.related_products != blank -%}
+                            {%- for prod in block.settings.related_products limit: an_related_products_limit -%}
+                              <li class="an-product-item product" data-an-slide>
+                                {%- render 'product-grid-layout',
+                                  product_card_product: prod,
+                                  media_size: settings.product_block_image_ratio,
+                                  portrait_aspect_ratio: settings.portrait_height,
+                                  serial: forloop.index,
+                                  sectionId: section.id,
+                                  loading: true
+                                -%}
+                              </li>
+                            {%- endfor -%}
+                          {%- elsif block.settings.related_collection != blank -%}
+                            {%- for prod in block.settings.related_collection.products limit: an_related_products_limit -%}
+                              <li class="an-product-item product" data-an-slide>
+                                {%- render 'product-grid-layout',
+                                  product_card_product: prod,
+                                  media_size: settings.product_block_image_ratio,
+                                  portrait_aspect_ratio: settings.portrait_height,
+                                  serial: forloop.index,
+                                  sectionId: section.id,
+                                  loading: true
+                                -%}
+                              </li>
+                            {%- endfor -%}
+                          {%- endif -%}
+                        </ul>
+                        {%- if block.settings.show_carousel_arrows -%}
+                          <button type="button" class="an-carousel__arrow an-carousel__arrow--prev is-disabled" data-an-prev aria-label="Previous products" disabled aria-disabled="true" hidden>
+                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                              <path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                          <button type="button" class="an-carousel__arrow an-carousel__arrow--next" data-an-next aria-label="Next products" hidden>
+                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                              <path d="M5.5 2.5L11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                        {%- endif -%}
+                      </div>
+                      {%- if block.settings.show_carousel_dots -%}
+                        <div class="an-carousel__dots" data-an-dots role="tablist" aria-label="Related product slides" hidden></div>
+                      {%- endif -%}
+                    </div>
+                  </section>
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        </aside>
+      {%- endif -%}
 
       {%- comment -%} HEADER: BREADCRUMB, TITLE, META {%- endcomment -%}
       <header class="an-header">
@@ -195,7 +309,7 @@
                 {{ article.image | image_url: width: 900 }} 900w,
                 {{ article.image | image_url: width: 1200 }} 1200w
               "
-              sizes="(max-width: 900px) 100vw, 790px"
+              sizes="(max-width: 900px) 100vw, 1000px"
               width="{{ article.image.width | default: 1200 }}"
               height="{{ article.image.height | default: 675 }}"
               fetchpriority="high"
@@ -205,29 +319,40 @@
           </div>
         {%- endif -%}
 
-        {%- capture an_featured_card_html -%}
-          {%- if section.settings.show_featured_product and an_featured_product != blank -%}
-            {%- render 'article_new-featured-product',
-              product: an_featured_product,
-              label_text: section.settings.featured_product_label,
-              subtitle_text: section.settings.featured_product_subtitle,
-              add_to_cart_label: section.settings.add_to_cart_label,
-              added_to_cart_label: 'Added!',
-              view_product_label: 'View product',
-              sold_out_label: 'Sold out'
-            -%}
-          {%- endif -%}
-        {%- endcapture -%}
-
         {%- assign an_rendered_content = article.content -%}
         {%- assign an_marker_injected = false -%}
-        {%- if an_featured_card_html != blank -%}
-          {%- if an_rendered_content contains '<p>[featured-product]</p>' -%}
-            {%- assign an_rendered_content = an_rendered_content | replace: '<p>[featured-product]</p>', an_featured_card_html -%}
-            {%- assign an_marker_injected = true -%}
-          {%- elsif an_rendered_content contains '[featured-product]' -%}
-            {%- assign an_rendered_content = an_rendered_content | replace: '[featured-product]', an_featured_card_html -%}
-            {%- assign an_marker_injected = true -%}
+
+        {%- if an_rendered_content != blank -%}
+          {%- if section.settings.show_featured_product and an_featured_product != blank -%}
+            {%- if an_rendered_content contains '[featured-product]' or an_rendered_content contains '[featured_product]' -%}
+              {%- capture an_featured_card_html -%}
+                {%- render 'article_new-featured-product',
+                  product: an_featured_product,
+                  label_text: section.settings.featured_product_label,
+                  subtitle_text: section.settings.featured_product_subtitle,
+                  add_to_cart_label: section.settings.add_to_cart_label,
+                  added_to_cart_label: 'Added!',
+                  view_product_label: 'View product',
+                  sold_out_label: 'Sold out'
+                -%}
+              {%- endcapture -%}
+              {%- if an_featured_card_html != blank -%}
+                {%- assign an_rendered_content = an_rendered_content
+                  | replace: '<p>[featured-product]</p>', an_featured_card_html
+                  | replace: '<p>[featured_product]</p>', an_featured_card_html
+                  | replace: '[featured-product]', an_featured_card_html
+                  | replace: '[featured_product]', an_featured_card_html
+                -%}
+                {%- assign an_marker_injected = true -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- else -%}
+            {%- assign an_rendered_content = an_rendered_content
+              | replace: '<p>[featured-product]</p>', ''
+              | replace: '<p>[featured_product]</p>', ''
+              | replace: '[featured-product]', ''
+              | replace: '[featured_product]', ''
+            -%}
           {%- endif -%}
         {%- endif -%}
 
@@ -235,13 +360,25 @@
           {{ an_rendered_content }}
         </div>
 
-        {%- if an_featured_card_html != blank and an_marker_injected == false -%}
-          {{ an_featured_card_html }}
+        {%- if section.settings.show_featured_product and an_featured_product != blank and an_marker_injected == false -%}
+          {%- render 'article_new-featured-product',
+            product: an_featured_product,
+            label_text: section.settings.featured_product_label,
+            subtitle_text: section.settings.featured_product_subtitle,
+            add_to_cart_label: section.settings.add_to_cart_label,
+            added_to_cart_label: 'Added!',
+            view_product_label: 'View product',
+            sold_out_label: 'Sold out'
+          -%}
         {%- endif -%}
 
         {%- if an_faq_blocks.size > 0 -%}
           <section id="an-faq-{{ section.id }}" class="an-faq-section" aria-labelledby="an-faq-h-{{ section.id }}">
-            <h2 id="an-faq-h-{{ section.id }}" class="an-section-heading" data-an-toc-heading>
+            <h2
+              id="an-faq-h-{{ section.id }}"
+              class="an-section-heading"
+              {% if an_toc_block != blank and an_toc_block.settings.include_faq_heading %}data-an-toc-heading{% endif %}
+            >
               {{ section.settings.faq_heading | default: 'Frequently asked questions' | escape }}
             </h2>
             <div class="an-faq-list">
@@ -267,7 +404,7 @@
 
         {%- if an_ref_blocks.size > 0 -%}
           <section class="an-refs" aria-labelledby="an-refs-h-{{ section.id }}">
-            <h2 id="an-refs-h-{{ section.id }}" class="an-refs-heading">References</h2>
+            <h2 id="an-refs-h-{{ section.id }}" class="an-refs-heading">{{ section.settings.references_heading | default: 'References' | escape }}</h2>
             <ol>
               {%- for block in an_ref_blocks -%}
                 <li {{ block.shopify_attributes }}>
@@ -283,64 +420,87 @@
       </article>
 
       {%- comment -%} YOU MAY ALSO LIKE (RELATED ARTICLES) {%- endcomment -%}
-      {%- if section.settings.show_related_articles and an_related_count > 0 -%}
-        <section class="an-more" aria-labelledby="an-more-h-{{ section.id }}">
-          <h2 id="an-more-h-{{ section.id }}" class="an-more-heading">
-            {{ section.settings.related_articles_heading | default: 'You may also like' | escape }}
-          </h2>
-          <ul class="an-reads">
-            {%- assign an_handle_array = an_related_handles | split: '||' -%}
-            {%- for handle_item in an_handle_array -%}
-              {%- if handle_item != blank -%}
-                {%- assign rel_article = articles[handle_item] -%}
-                {%- if rel_article == blank -%}
-                  {%- assign rel_full_handle = blog.handle | append: '/' | append: handle_item -%}
-                  {%- assign rel_article = articles[rel_full_handle] -%}
-                {%- endif -%}
-                {%- if rel_article == blank -%}
-                  {%- for candidate in blog.articles -%}
-                    {%- if candidate.handle == handle_item -%}
-                      {%- assign rel_article = candidate -%}
-                      {%- break -%}
+      {%- if an_rel_art_block != blank and an_related_count > 0 -%}
+        <section class="an-more" aria-labelledby="an-more-h-{{ section.id }}" {{ an_rel_art_block.shopify_attributes }}>
+          {%- if an_rel_art_block.settings.related_articles_heading != blank -%}
+            <h2 id="an-more-h-{{ section.id }}" class="an-more-heading">
+              {{ an_rel_art_block.settings.related_articles_heading | escape }}
+            </h2>
+          {%- endif -%}
+          <div class="an-carousel an-carousel--blogs" data-an-carousel="blogs">
+            <div class="an-carousel__viewport">
+              <ul class="an-reads" data-an-track>
+                {%- assign an_handle_array = an_related_handles | split: '||' -%}
+                {%- for handle_item in an_handle_array -%}
+                  {%- if handle_item != blank -%}
+                    {%- assign rel_article = articles[handle_item] -%}
+                    {%- if rel_article == blank -%}
+                      {%- assign rel_full_handle = blog.handle | append: '/' | append: handle_item -%}
+                      {%- assign rel_article = articles[rel_full_handle] -%}
                     {%- endif -%}
-                  {%- endfor -%}
-                {%- endif -%}
-                {%- if rel_article != blank -%}
-                  <li>
-                    <a class="an-read-card" href="{{ rel_article.url }}">
-                      {%- if rel_article.image != blank -%}
-                        <img
-                          class="an-read-img"
-                          src="{{ rel_article.image | image_url: width: 640 }}"
-                          srcset="
-                            {{ rel_article.image | image_url: width: 360 }} 360w,
-                            {{ rel_article.image | image_url: width: 640 }} 640w
-                          "
-                          sizes="(max-width: 900px) 82vw, 250px"
-                          width="640"
-                          height="360"
-                          loading="lazy"
-                          alt="{{ rel_article.image.alt | default: rel_article.title | escape }}"
-                        >
-                      {%- else -%}
-                        <span class="an-read-placeholder">{{ blog.title | escape }}</span>
-                      {%- endif -%}
-                      <span class="an-read-body">
-                        <span class="an-read-cat">
-                          {%- if rel_article.tags.size > 0 -%}
-                            {{ rel_article.tags.first | escape }}
+                    {%- if rel_article == blank -%}
+                      {%- for candidate in blog.articles -%}
+                        {%- if candidate.handle == handle_item -%}
+                          {%- assign rel_article = candidate -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- if rel_article != blank -%}
+                      <li data-an-slide>
+                        <a class="an-read-card" href="{{ rel_article.url }}">
+                          {%- if rel_article.image != blank -%}
+                            <img
+                              class="an-read-img"
+                              src="{{ rel_article.image | image_url: width: 640 }}"
+                              srcset="
+                                {{ rel_article.image | image_url: width: 360 }} 360w,
+                                {{ rel_article.image | image_url: width: 640 }} 640w
+                              "
+                              sizes="(max-width: 900px) 82vw, 250px"
+                              width="640"
+                              height="360"
+                              loading="lazy"
+                              alt="{{ rel_article.image.alt | default: rel_article.title | escape }}"
+                            >
                           {%- else -%}
-                            {{ blog.title | escape }}
+                            <span class="an-read-placeholder">{{ blog.title | escape }}</span>
                           {%- endif -%}
-                        </span>
-                        <span class="an-read-title">{{ rel_article.title | escape }}</span>
-                      </span>
-                    </a>
-                  </li>
-                {%- endif -%}
+                          <span class="an-read-body">
+                            {%- if an_rel_art_block.settings.show_article_category -%}
+                              <span class="an-read-cat">
+                                {%- if rel_article.tags.size > 0 -%}
+                                  {{ rel_article.tags.first | escape }}
+                                {%- else -%}
+                                  {{ blog.title | escape }}
+                                {%- endif -%}
+                              </span>
+                            {%- endif -%}
+                            <span class="an-read-title">{{ rel_article.title | escape }}</span>
+                          </span>
+                        </a>
+                      </li>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+              {%- if an_rel_art_block.settings.show_carousel_arrows -%}
+                <button type="button" class="an-carousel__arrow an-carousel__arrow--prev is-disabled" data-an-prev aria-label="Previous articles" disabled aria-disabled="true" hidden>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button type="button" class="an-carousel__arrow an-carousel__arrow--next" data-an-next aria-label="Next articles" hidden>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M5.5 2.5L11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
               {%- endif -%}
-            {%- endfor -%}
-          </ul>
+            </div>
+            {%- if an_rel_art_block.settings.show_carousel_dots -%}
+              <div class="an-carousel__dots" data-an-dots role="tablist" aria-label="Related article slides" hidden></div>
+            {%- endif -%}
+          </div>
         </section>
       {%- endif -%}
 
@@ -383,26 +543,34 @@
 </script>
 
 {%- if an_faq_blocks.size > 0 -%}
+  {%- capture an_faq_json_items -%}
+    {%- assign an_faq_rendered = false -%}
+    {%- for block in an_faq_blocks -%}
+      {%- if block.settings.question != blank -%}
+        {%- if an_faq_rendered -%},{%- endif -%}
+        {
+          "@type": "Question",
+          "name": {{ block.settings.question | json }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ block.settings.answer | strip_html | json }}
+          }
+        }
+        {%- assign an_faq_rendered = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if an_faq_rendered -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {%- for block in an_faq_blocks -%}
-      {%- if block.settings.question != blank -%}
-      {
-        "@type": "Question",
-        "name": {{ block.settings.question | json }},
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": {{ block.settings.answer | strip_html | json }}
-        }
-      }{% unless forloop.last %},{% endunless %}
-      {%- endif -%}
-    {%- endfor -%}
+    {{ an_faq_json_items }}
   ]
 }
 </script>
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}
@@ -418,13 +586,37 @@
       "content": "Layout & Header"
     },
     {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width container (100% width with side padding)",
+      "default": true
+    },
+    {
       "type": "range",
       "id": "container_width",
-      "label": "Max container width (px)",
+      "label": "Max container width when Full width is off (px)",
       "min": 960,
-      "max": 1400,
-      "step": 20,
-      "default": 1120
+      "max": 1920,
+      "step": 10,
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "padding_side_desktop",
+      "label": "Left/right padding - Desktop (px)",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_side_mobile",
+      "label": "Left/right padding - Mobile (px)",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "default": 16
     },
     {
       "type": "range",
@@ -481,20 +673,13 @@
       "default": false
     },
     {
-      "type": "header",
-      "content": "Table of Contents"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_toc",
-      "label": "Show auto Table of Contents",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "toc_heading",
-      "label": "Table of Contents heading",
-      "default": "Table of contents"
+      "type": "range",
+      "id": "sticky_top_offset",
+      "label": "Sticky sidebar top offset (px)",
+      "min": 40,
+      "max": 160,
+      "step": 5,
+      "default": 90
     },
     {
       "type": "header",
@@ -527,58 +712,6 @@
       "label": "Featured card subtitle (optional)"
     },
     {
-      "type": "header",
-      "content": "Related Products"
-    },
-    {
-      "type": "paragraph",
-      "content": "Uses metafield custom.related_products first, then the product list below, then the selected collection."
-    },
-    {
-      "type": "checkbox",
-      "id": "show_related_products",
-      "label": "Show related products",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "related_products_heading",
-      "label": "Related products heading",
-      "default": "Related products"
-    },
-    {
-      "type": "product_list",
-      "id": "related_products",
-      "label": "Related products list",
-      "limit": 6
-    },
-    {
-      "type": "collection",
-      "id": "related_collection",
-      "label": "Fallback collection"
-    },
-    {
-      "type": "range",
-      "id": "related_products_limit",
-      "label": "Max related products",
-      "min": 1,
-      "max": 6,
-      "step": 1,
-      "default": 3
-    },
-    {
-      "type": "text",
-      "id": "first_product_badge",
-      "label": "First product badge text",
-      "default": "BESTSELLER"
-    },
-    {
-      "type": "text",
-      "id": "product_promo_pill",
-      "label": "Mobile product promo pill (optional)",
-      "default": "Extra 10% off on prepaid orders"
-    },
-    {
       "type": "text",
       "id": "add_to_cart_label",
       "label": "Add to cart button text",
@@ -586,7 +719,7 @@
     },
     {
       "type": "header",
-      "content": "FAQs"
+      "content": "FAQs & References"
     },
     {
       "type": "text",
@@ -595,29 +728,10 @@
       "default": "Frequently asked questions"
     },
     {
-      "type": "header",
-      "content": "Related Articles (You May Also Like)"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_related_articles",
-      "label": "Show related articles",
-      "default": true
-    },
-    {
       "type": "text",
-      "id": "related_articles_heading",
-      "label": "Related articles heading",
-      "default": "You may also like"
-    },
-    {
-      "type": "range",
-      "id": "related_articles_limit",
-      "label": "Max related articles",
-      "min": 2,
-      "max": 6,
-      "step": 1,
-      "default": 3
+      "id": "references_heading",
+      "label": "References section heading",
+      "default": "References"
     },
     {
       "type": "header",
@@ -663,7 +777,7 @@
       "type": "color",
       "id": "accent_color",
       "label": "Primary accent / button color",
-      "default": "#3c3486"
+      "default": "#1b3a6e"
     },
     {
       "type": "color",
@@ -685,6 +799,146 @@
     }
   ],
   "blocks": [
+    {
+      "type": "table_of_contents",
+      "name": "Table of Contents",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "toc_heading",
+          "label": "Heading",
+          "default": "Table of contents"
+        },
+        {
+          "type": "select",
+          "id": "toc_levels",
+          "label": "Headings to include",
+          "options": [
+            {
+              "value": "h2",
+              "label": "H2 headings only"
+            },
+            {
+              "value": "h2,h3",
+              "label": "H2 and H3 headings"
+            }
+          ],
+          "default": "h2"
+        },
+        {
+          "type": "checkbox",
+          "id": "include_faq_heading",
+          "label": "Include FAQ section in TOC",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "related_products",
+      "name": "Related Products",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Uses metafield custom.related_products first, then auto-detects /products/ links in the article content (if enabled), then the product list below, then the fallback collection."
+        },
+        {
+          "type": "text",
+          "id": "related_products_heading",
+          "label": "Heading",
+          "default": "Related products"
+        },
+        {
+          "type": "checkbox",
+          "id": "auto_detect_links",
+          "label": "Auto-detect /products/ links from article",
+          "default": true
+        },
+        {
+          "type": "product_list",
+          "id": "related_products",
+          "label": "Related products list",
+          "limit": 6
+        },
+        {
+          "type": "collection",
+          "id": "related_collection",
+          "label": "Fallback collection"
+        },
+        {
+          "type": "range",
+          "id": "related_products_limit",
+          "label": "Max related products",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "checkbox",
+          "id": "show_carousel_arrows",
+          "label": "Show carousel arrows on mobile",
+          "info": "Shown automatically when more than 2 products are displayed.",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_carousel_dots",
+          "label": "Show carousel dots on mobile",
+          "info": "Shown automatically when more than 2 products are displayed.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "related_articles",
+      "name": "Related Articles",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "related_articles_heading",
+          "label": "Heading",
+          "default": "You may also like"
+        },
+        {
+          "type": "range",
+          "id": "related_articles_limit",
+          "label": "Max related articles",
+          "min": 2,
+          "max": 6,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "checkbox",
+          "id": "match_by_tags",
+          "label": "Prioritize articles with matching tags",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_article_category",
+          "label": "Show tag / blog label on cards",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_carousel_arrows",
+          "label": "Show carousel arrows",
+          "info": "Shown automatically when cards overflow horizontally.",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_carousel_dots",
+          "label": "Show carousel dots",
+          "info": "Shown automatically when cards overflow horizontally.",
+          "default": true
+        }
+      ]
+    },
     {
       "type": "faq_item",
       "name": "FAQ Item",
