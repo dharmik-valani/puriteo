@@ -359,6 +359,27 @@
             })
           );
 
+          fetch(rootPath + 'cart.js', { headers: { Accept: 'application/json' } })
+            .then(function (cartRes) {
+              return cartRes.ok ? cartRes.json() : null;
+            })
+            .then(function (cart) {
+              if (!cart) return;
+              document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+                el.textContent = cart.item_count;
+              });
+              if (
+                window.sharedFunctions &&
+                typeof window.sharedFunctions.updateSidebarCart === 'function'
+              ) {
+                if (document.getElementById('halo-cart-sidebar')) {
+                  document.body.classList.add('cart-sidebar-show');
+                }
+                window.sharedFunctions.updateSidebarCart(cart);
+              }
+            })
+            .catch(function () {});
+
           btn.textContent = addedLabel;
           setTimeout(function () {
             btn.textContent = originalText;

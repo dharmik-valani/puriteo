@@ -22,6 +22,7 @@
   assign an_has_related_products = false
   assign an_extracted_handles = ''
   assign an_extracted_count = 0
+  assign an_lookup_budget = 0
 
   if an_rel_prod_block != blank
     assign an_related_products_limit = an_rel_prod_block.settings.related_products_limit | default: 3
@@ -30,7 +31,6 @@
     if an_meta_products == blank and an_rel_prod_block.settings.auto_detect_links and article.content contains '/products/'
       assign an_seen_handles = '||'
       assign an_link_parts = article.content | split: '/products/'
-      assign an_lookup_budget = 0
 
       for part in an_link_parts
         if forloop.first
@@ -317,29 +317,40 @@
           </div>
         {%- endif -%}
 
-        {%- capture an_featured_card_html -%}
-          {%- if section.settings.show_featured_product and an_featured_product != blank -%}
-            {%- render 'article_new-featured-product',
-              product: an_featured_product,
-              label_text: section.settings.featured_product_label,
-              subtitle_text: section.settings.featured_product_subtitle,
-              add_to_cart_label: section.settings.add_to_cart_label,
-              added_to_cart_label: 'Added!',
-              view_product_label: 'View product',
-              sold_out_label: 'Sold out'
-            -%}
-          {%- endif -%}
-        {%- endcapture -%}
-
         {%- assign an_rendered_content = article.content -%}
         {%- assign an_marker_injected = false -%}
-        {%- if an_featured_card_html != blank -%}
-          {%- if an_rendered_content contains '<p>[featured-product]</p>' -%}
-            {%- assign an_rendered_content = an_rendered_content | replace: '<p>[featured-product]</p>', an_featured_card_html -%}
-            {%- assign an_marker_injected = true -%}
-          {%- elsif an_rendered_content contains '[featured-product]' -%}
-            {%- assign an_rendered_content = an_rendered_content | replace: '[featured-product]', an_featured_card_html -%}
-            {%- assign an_marker_injected = true -%}
+
+        {%- if an_rendered_content != blank -%}
+          {%- if section.settings.show_featured_product and an_featured_product != blank -%}
+            {%- if an_rendered_content contains '[featured-product]' or an_rendered_content contains '[featured_product]' -%}
+              {%- capture an_featured_card_html -%}
+                {%- render 'article_new-featured-product',
+                  product: an_featured_product,
+                  label_text: section.settings.featured_product_label,
+                  subtitle_text: section.settings.featured_product_subtitle,
+                  add_to_cart_label: section.settings.add_to_cart_label,
+                  added_to_cart_label: 'Added!',
+                  view_product_label: 'View product',
+                  sold_out_label: 'Sold out'
+                -%}
+              {%- endcapture -%}
+              {%- if an_featured_card_html != blank -%}
+                {%- assign an_rendered_content = an_rendered_content
+                  | replace: '<p>[featured-product]</p>', an_featured_card_html
+                  | replace: '<p>[featured_product]</p>', an_featured_card_html
+                  | replace: '[featured-product]', an_featured_card_html
+                  | replace: '[featured_product]', an_featured_card_html
+                -%}
+                {%- assign an_marker_injected = true -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- else -%}
+            {%- assign an_rendered_content = an_rendered_content
+              | replace: '<p>[featured-product]</p>', ''
+              | replace: '<p>[featured_product]</p>', ''
+              | replace: '[featured-product]', ''
+              | replace: '[featured_product]', ''
+            -%}
           {%- endif -%}
         {%- endif -%}
 
@@ -347,8 +358,16 @@
           {{ an_rendered_content }}
         </div>
 
-        {%- if an_featured_card_html != blank and an_marker_injected == false -%}
-          {{ an_featured_card_html }}
+        {%- if section.settings.show_featured_product and an_featured_product != blank and an_marker_injected == false -%}
+          {%- render 'article_new-featured-product',
+            product: an_featured_product,
+            label_text: section.settings.featured_product_label,
+            subtitle_text: section.settings.featured_product_subtitle,
+            add_to_cart_label: section.settings.add_to_cart_label,
+            added_to_cart_label: 'Added!',
+            view_product_label: 'View product',
+            sold_out_label: 'Sold out'
+          -%}
         {%- endif -%}
 
         {%- if an_faq_blocks.size > 0 -%}
@@ -724,7 +743,7 @@
       "type": "color",
       "id": "accent_color",
       "label": "Primary accent / button color",
-      "default": "#3c3486"
+      "default": "#1b3a6e"
     },
     {
       "type": "color",
