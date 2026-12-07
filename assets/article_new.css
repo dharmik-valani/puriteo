@@ -893,7 +893,7 @@ body [data-an-root].an-root a {
   content: "+";
   position: absolute;
   right: 4px;
-  top: 10px;
+  top: 15px;
   font-size: 24px;
   font-weight: 400;
   line-height: 1;
