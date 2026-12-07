@@ -683,6 +683,11 @@ body [data-an-root].an-root a {
   font-weight: 600;
 }
 
+.an-root .an-richtext th p:not(.an-feat-sub):not(.an-feat-price),
+.an-root .an-richtext td p:not(.an-feat-sub):not(.an-feat-price) {
+  margin: 0;
+}
+
 /* Callout / Note Boxes (supports blockquotes, .an-note, and .pt-note) */
 .an-root .an-note,
 .an-root .pt-note,
