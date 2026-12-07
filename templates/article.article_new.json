@@ -1,0 +1,85 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "article_new",
+      "blocks": {
+        "toc": {
+          "type": "table_of_contents",
+          "settings": {
+            "toc_heading": "Table of contents",
+            "toc_levels": "h2",
+            "include_faq_heading": true
+          }
+        },
+        "related_products": {
+          "type": "related_products",
+          "settings": {
+            "related_products_heading": "Related products",
+            "auto_detect_links": true,
+            "related_products_limit": 3,
+            "show_carousel_arrows": true,
+            "show_carousel_dots": true
+          }
+        },
+        "related_articles": {
+          "type": "related_articles",
+          "settings": {
+            "related_articles_heading": "You may also like",
+            "related_articles_limit": 3,
+            "match_by_tags": true,
+            "show_article_category": true,
+            "show_carousel_arrows": true,
+            "show_carousel_dots": true
+          }
+        }
+      },
+      "block_order": [
+        "toc",
+        "related_products",
+        "related_articles"
+      ],
+      "settings": {
+        "full_width": true,
+        "container_width": 1400,
+        "padding_side_desktop": 80,
+        "padding_side_mobile": 16,
+        "padding_top": 24,
+        "padding_bottom": 48,
+        "show_breadcrumb": true,
+        "show_author": true,
+        "show_date": true,
+        "show_read_time": true,
+        "show_hero_image": true,
+        "show_tags": false,
+        "sticky_top_offset": 90,
+        "show_featured_product": true,
+        "featured_product_label": "Featured in this article",
+        "add_to_cart_label": "Add to cart",
+        "faq_heading": "Frequently asked questions",
+        "references_heading": "References",
+        "bg_color": "#ffffff",
+        "surface_color": "#f6f6f6",
+        "title_color": "#232323",
+        "text_color": "#3c3c3c",
+        "muted_color": "#666666",
+        "border_color": "#e5e5e5",
+        "accent_color": "#1b3a6e",
+        "note_bg_color": "#fff6e0",
+        "note_border_color": "#b7791f",
+        "badge_bg_color": "#e0883a"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
