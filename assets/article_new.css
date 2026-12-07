@@ -508,8 +508,7 @@ body [data-an-root].an-root a {
 
 .an-root .an-hero {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  height: auto;
   border-radius: var(--an-radius-md);
   background-color: var(--an-surface);
   display: block;
@@ -1298,7 +1297,6 @@ body [data-an-root].an-root a {
 
   /* Mobile Hero & Headings */
   .an-root .an-hero {
-    aspect-ratio: 4 / 3;
     border-radius: var(--an-radius-lg);
   }
 
