@@ -385,15 +385,13 @@
             </svg>
           </a>
         </div>
-
-        <!-- Predictive Search Results Container -->
+      </form>
+ <!-- Predictive Search Results Container -->
         {%- if settings.show_quick_search -%}
           <div class="header-search2-modal__results">
             {%- render 'predictive-search-results' -%}
           </div>
         {%- endif -%}
-      </form>
-
       {%- if settings.show_quick_search -%}
         </predictive-search>
       {%- endif -%}
