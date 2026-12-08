@@ -48,7 +48,7 @@
             </a>
         {%- endif -%}
     {%- else -%}
-        {%- if is_bogo_page -%}
+        {%- if is_bogo_page or hide_variant_options -%}
             <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" />
             <input type="hidden" name="quantity" value="1" />
             <button class="button button-ATC" type="submit" data-form-id="#{{ id }}-{{ product.id }}-{{ sectionId }}" data-btn-addToCart{% if settings.product_card_layout == '08' %} title="{{ 'products.product.add_to_cart' | t }}"{% endif %}>
@@ -153,7 +153,7 @@
 {%- endif -%}
     {%- endif -%}
 </form>
-{%- if settings.show_quick_shop and product.available and is_bogo_page == false -%}
+{%- if settings.show_quick_shop and product.available and is_bogo_page == false and hide_variant_options != true -%}
     {%- if variantCount > 1 and product.variants.first.title != 'Default Title' -%}
         {%- if has_popup -%}
             <div class="variants-popup custom-scrollbar">
