@@ -385,15 +385,13 @@
             </svg>
           </a>
         </div>
-
-        <!-- Predictive Search Results Container -->
+      </form>
+ <!-- Predictive Search Results Container -->
         {%- if settings.show_quick_search -%}
           <div class="header-search2-modal__results">
             {%- render 'predictive-search-results' -%}
           </div>
         {%- endif -%}
-      </form>
-
       {%- if settings.show_quick_search -%}
         </predictive-search>
       {%- endif -%}
@@ -495,7 +493,8 @@
                       portrait_aspect_ratio: '125',
                       serial: forloop.index,
                       sectionId: section.id,
-                      loading: true
+                      loading: true,
+                      hide_variant_options: true
                     %}
                   </div>
                 {%- endfor -%}
