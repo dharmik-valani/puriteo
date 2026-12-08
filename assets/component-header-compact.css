@@ -1952,8 +1952,6 @@ body.search-style2-open {
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
-  body.cart-sidebar-show .header-search2-modal {
-  z-index: 99 !important;
 }
 }
 
