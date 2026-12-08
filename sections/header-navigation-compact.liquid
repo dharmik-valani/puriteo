@@ -243,6 +243,11 @@
     margin: 0 !important;
     padding: 0 !important;
   }
+
+  body.cart-sidebar-show #shopify-section-{{ section.id }}.shopify-section,
+  body.cart-sidebar-show #HeaderSearch2Modal-{{ section.id }}.header-search2-modal {
+    z-index: 1 !important;
+  }
 </style>
 
 <{% if sticky_type != 'none' %}sticky-header data-sticky-type="{{ sticky_type }}"{% else %}div{% endif %} class="header-navigation-wrapper">
