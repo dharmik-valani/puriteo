@@ -23,7 +23,7 @@
       top: var(--announcement-bar-height, 35px) !important;
       z-index: 100 !important;
     }
-    body.search-style2-open #shopify-section-{{ section.id }},
+    body.search-style2-open:not(.cart-sidebar-show) #shopify-section-{{ section.id }},
     body.menu_open #shopify-section-{{ section.id }},
     body.menu-open #shopify-section-{{ section.id }},
     body:has(.header-compact-drawer.is-open) #shopify-section-{{ section.id }} {
@@ -244,10 +244,7 @@
     padding: 0 !important;
   }
 
-  body.cart-sidebar-show #shopify-section-{{ section.id }}.shopify-section,
-  body.cart-sidebar-show #HeaderSearch2Modal-{{ section.id }}.header-search2-modal {
-    z-index: 1 !important;
-  }
+  
 </style>
 
 <{% if sticky_type != 'none' %}sticky-header data-sticky-type="{{ sticky_type }}"{% else %}div{% endif %} class="header-navigation-wrapper">
