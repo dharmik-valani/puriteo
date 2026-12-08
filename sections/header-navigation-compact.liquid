@@ -36,6 +36,9 @@
       box-shadow: 0 4px 12px {{ section.settings.header_shadow_color | default: 'rgba(0, 0, 0, 0.08)' }} !important;
     }
   {% endif %}
+  body.search-style2-open.cart-sidebar-show #shopify-section-{{ section.id }},
+  body.search-style2-open.cart-sidebar-show #HeaderSearch2Modal-{{ section.id }} {
+    z-index: 99 !important;
 
   #shopify-section-{{ section.id }} .header-compact-wrapper {
     --hc-bg: {% if section.settings.header_bg_gradient != blank %}{{ section.settings.header_bg_gradient }}{% else %}{{ section.settings.header_bg }}{% endif %};
