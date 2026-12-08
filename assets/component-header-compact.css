@@ -1944,12 +1944,14 @@ body.search-style2-open {
   box-sizing: border-box !important;
   visibility: hidden !important;
   opacity: 0 !important;
+  pointer-events: none !important;
   transition: opacity 0.25s ease, visibility 0.25s ease !important;
 }
 
 .header-search2-modal.is-open {
   visibility: visible !important;
   opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 .header-search2-modal__backdrop {
