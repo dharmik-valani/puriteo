@@ -17,7 +17,17 @@
         "announcement_ekChmY": {
           "type": "announcement",
           "settings": {
-            "text": "Year-End Sale! Buy 1 Get 1 FREE – Shop Now",
+            "text": "Year-End Deals Are Here! Buy 1 Get 1 FREE – Shop Now",
+            "btn_color": "#f84248",
+            "btn_border_color": "#ffffff",
+            "btn_bg_color": "#ffffff",
+            "btn_bg_color_gradient": ""
+          }
+        },
+        "announcement_Eyc3bJ": {
+          "type": "announcement",
+          "settings": {
+            "text": "Get 15% OFF + Free Gift on orders above ₹2,000",
             "btn_color": "#f84248",
             "btn_border_color": "#ffffff",
             "btn_bg_color": "#ffffff",
@@ -44,16 +54,6 @@
             "btn_bg_color_gradient": ""
           }
         },
-        "announcement_Eyc3bJ": {
-          "type": "announcement",
-          "settings": {
-            "text": "Get 15% OFF + Free Gift on orders above ₹2,000",
-            "btn_color": "#f84248",
-            "btn_border_color": "#ffffff",
-            "btn_bg_color": "#ffffff",
-            "btn_bg_color_gradient": ""
-          }
-        },
         "announcement_m8DLVp": {
           "type": "announcement",
           "settings": {
@@ -67,9 +67,9 @@
       },
       "block_order": [
         "announcement_ekChmY",
+        "announcement_Eyc3bJ",
         "announcement_8XrQNj",
         "announcement_Vr4Uww",
-        "announcement_Eyc3bJ",
         "announcement_m8DLVp"
       ],
       "custom_css": [
