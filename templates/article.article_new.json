@@ -20,25 +20,9 @@
             "include_faq_heading": true
           }
         },
-        "related_products": {
-          "type": "related_products",
-          "settings": {
-            "related_products_heading": "Related products",
-            "auto_detect_links": true,
-            "related_products": [],
-            "related_collection": "",
-            "related_products_limit": 3,
-            "show_carousel_arrows": true,
-            "show_carousel_dots": true
-          }
-        },
         "related_articles": {
           "type": "related_articles",
           "settings": {
-            "related_articles_heading": "You may also like",
-            "related_articles_limit": 3,
-            "match_by_tags": true,
-            "show_article_category": true,
             "show_carousel_arrows": true,
             "show_carousel_dots": true
           }
@@ -46,7 +30,6 @@
       },
       "block_order": [
         "toc",
-        "related_products",
         "related_articles"
       ],
       "settings": {
@@ -81,9 +64,14 @@
         "note_border_color": "#b7791f",
         "badge_bg_color": "#e0883a"
       }
+    },
+    "easy_read": {
+      "type": "article-easy-read",
+      "settings": {}
     }
   },
   "order": [
-    "main"
+    "main",
+    "easy_read"
   ]
 }
